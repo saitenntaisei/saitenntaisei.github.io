@@ -8,7 +8,30 @@ interface Props {
 const { n, id, indent = 0 } = Astro.props;
 ---
 
-<div id={id} class="flex items-start font-mono text-[13px] leading-7">
-  <span aria-hidden="true" class="select-none text-[#6e7681] pr-3 text-right min-w-[2.5rem]">{n}</span>
-  <span data-role="line-content" class="flex-1 min-w-0 whitespace-pre-wrap break-words">{" ".repeat(indent)}<slot /></span>
+<div id={id} class="line">
+  <span aria-hidden="true" class="number">{n}</span>
+  <span class="content">{" ".repeat(indent)}<slot /></span>
 </div>
+
+<style>
+  .line {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .number {
+    min-width: 2.5rem;
+    padding-right: 0.75rem;
+    text-align: right;
+    color: #6e7681;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .content {
+    flex: 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+</style>

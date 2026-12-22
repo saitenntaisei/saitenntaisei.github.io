@@ -4,4 +4,4 @@ import Token from "./Token.astro";
 const { id } = Astro.props;
 ---
 
-<a href={`/projects/${id}/`} class="hover:underline"><Token kind="nm">{id.replaceAll("-", "_")}</Token></a>
+<a href={`/projects/${id}/`}><Token kind="nm">{id.replaceAll("-", "_")}</Token></a>

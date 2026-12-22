@@ -1,6 +1,6 @@
 # saitenntaisei.github.io
 
-Personal portfolio for [saiten.cc](https://saiten.cc/), built with Astro and Tailwind CSS.
+Personal portfolio for [saiten.cc](https://saiten.cc/), built with Astro and scoped CSS.
 
 ## Development
 
@@ -18,6 +18,7 @@ npm run preview    # Preview docs/ on http://localhost:4173
 
 - `src/pages/` — Astro routes (`/`, `/projects/`, `/projects/<id>/`)
 - `src/components/` — Shared Astro components
+- `src/index.css` — Global styles and shared colors. Page and component styles live in scoped `<style>` blocks.
 - `src/layouts/Layout.astro` — Shared page layout
 - `src/content/projects.json` — Project entries validated when Astro generates the project pages
 - `src/content/skills.json` — Languages and tools shared by the home page and project index

@@ -25,11 +25,18 @@ after(async () => {
 
 async function page(path) {
   const html = await readFile(join(outDir, path, "index.html"), "utf8");
-  return new JSDOM(html).window.document;
+  const doc = new JSDOM(html).window.document;
+  // Astro can emit larger stylesheets as files instead of inline styles.
+  for (const link of doc.querySelectorAll('link[rel="stylesheet"][href^="/"]')) {
+    const style = doc.createElement("style");
+    style.textContent = await readFile(join(outDir, link.getAttribute("href")), "utf8");
+    link.replaceWith(style);
+  }
+  return doc;
 }
 
 function lines(doc) {
-  return Array.from(doc.querySelectorAll('[data-role="line-content"]'), (line) => line.textContent);
+  return Array.from(doc.querySelectorAll(".line .content"), (line) => line.textContent);
 }
 
 test("the build emits no JavaScript files or scripts on the home and index pages", async () => {
@@ -40,31 +47,41 @@ test("the build emits no JavaScript files or scripts on the home and index pages
 });
 
 test("the home page links to project.h and has native section anchors", () => {
-  assert.equal(home.querySelector('.sticky [aria-hidden="true"]').textContent, "1");
-  assert.equal(home.querySelector('.sticky a[href="/projects/"]').textContent, '"project.h"');
+  const header = home.querySelector("header");
+  assert.equal(home.defaultView.getComputedStyle(header).position, "sticky");
+  assert.equal(header.querySelector('[aria-hidden="true"]').textContent, "1");
+  assert.equal(header.querySelector('a[href="/projects/"]').textContent, '"project.h"');
   for (const section of ["about", "skills", "history", "projects", "links"]) {
     assert.ok(home.getElementById(`L-${section}`));
   }
 });
 
-test("the profile and syntax highlighting survive static rendering", () => {
+test("the home page preserves the profile and line spacing", () => {
   const code = lines(home);
-  assert.equal(code[0], "");
+  assert.equal(code[0], '#include "project.h"');
+  assert.equal(code[1], "");
   assert.ok(code.includes('  std::string name = "saiten";'));
   assert.ok(code.includes('  Status status = {"Tokyo Institute of Technology", Grade::M2};'));
   assert.ok(code.includes('      "デジタル創作同好会 traP",'));
   assert.ok(code.includes('      "ロボット技術研究会 Rogy",'));
-  const tokens = [...home.querySelectorAll("span"), ...index.querySelectorAll("span")];
-  for (const [text, classes] of [
-    ["struct", "text-[#ff7b72]"],
-    ["Profile", "text-[#79c0ff]"],
-    ["main", "text-[#d2a8ff]"],
-    ['"saiten"', "text-[#a5d6ff]"],
-    ["// repo URL", "text-[#8b949e] italic"],
-    ["name", "text-[#ffa657]"],
-    ["#include", "text-[#ff7b72]"],
+});
+
+test("syntax highlighting preserves token colors and italic comments", () => {
+  const tokens = [...home.querySelectorAll(".content span"), ...index.querySelectorAll(".content span")];
+  for (const [text, color, fontStyle = "normal"] of [
+    ["struct", "rgb(255, 123, 114)"],
+    ["Profile", "rgb(121, 192, 255)"],
+    ["main", "rgb(210, 168, 255)"],
+    ['"saiten"', "rgb(165, 214, 255)"],
+    ["// repo URL", "rgb(139, 148, 158)", "italic"],
+    ["name", "rgb(255, 166, 87)"],
+    ["#include", "rgb(255, 123, 114)"],
   ]) {
-    assert.equal(tokens.find((token) => token.textContent === text)?.className, classes, text);
+    const token = tokens.find((el) => el.textContent === text);
+    assert.ok(token, text);
+    const style = token.ownerDocument.defaultView.getComputedStyle(token);
+    assert.equal(style.color, color, text);
+    assert.equal(style.fontStyle, fontStyle, text);
   }
 });
 
