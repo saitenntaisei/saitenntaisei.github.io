@@ -52,3 +52,6 @@ Thumbs.db
 
 # Superpowers brainstorming companion
 .superpowers/
+
+# CodeGraph index
+.codegraph/
