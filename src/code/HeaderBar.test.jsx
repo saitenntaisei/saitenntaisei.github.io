@@ -11,7 +11,7 @@ describe("HeaderBar", () => {
 
   it("renders an #include directive linking to the projects page", () => {
     render(<HeaderBar />);
-    const link = screen.getByRole("link", { name: /project\.hpp/ });
+    const link = screen.getByRole("link", { name: /project\.h/ });
     expect(link).toHaveAttribute("href", "/projects/");
   });
 });

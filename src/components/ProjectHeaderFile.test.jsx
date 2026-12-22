@@ -4,20 +4,20 @@ import ProjectHeaderFile from "./ProjectHeaderFile.jsx";
 import projects from "../content/projects.json";
 
 describe("ProjectHeaderFile", () => {
-  it("renders the PROJECT_HPP include guard", () => {
+  it("renders the PROJECT_H_ include guard", () => {
     render(<ProjectHeaderFile projects={projects} />);
-    expect(screen.getAllByText(/PROJECT_HPP/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/PROJECT_H_/).length).toBeGreaterThan(0);
   });
 
-  it("renders the Project namespace and PersonalProject struct", () => {
+  it("renders the project namespace and PersonalProject struct", () => {
     render(<ProjectHeaderFile projects={projects} />);
-    expect(screen.getByText(/^Project$/)).toBeInTheDocument();
+    expect(screen.getByText(/^project$/)).toBeInTheDocument();
     expect(screen.getByText(/^PersonalProject$/)).toBeInTheDocument();
   });
 
   it("lists every Hardware enum member", () => {
     render(<ProjectHeaderFile projects={projects} />);
-    for (const member of ["VFD_TUBE", "RP2040", "GPS", "NIXIE_TUBE"]) {
+    for (const member of ["VfdTube", "Rp2040", "Gps", "NixieTube"]) {
       expect(screen.getByText(member)).toBeInTheDocument();
     }
   });

@@ -36,29 +36,26 @@ export default function ProjectFile({ project }) {
     >
       <div className="px-4 py-4">
         <Line n={1}>
-          <Token kind="ty">PersonalProject</Token>{" "}
-          <Token kind="nm">{name}</Token>{" = {};"}
+          <Token kind="ty">project::PersonalProject</Token>{" "}
+          <Token kind="nm">{name}</Token>{" = {"}
         </Line>
         <Line n={2}>
-          <Token kind="nm">{name}</Token>.<Token kind="nm">title</Token>
-          {"    = "}
-          <Token kind="st">{`"${title}"`}</Token>;
+          {"    ."}<Token kind="nm">title</Token>{" = "}
+          <Token kind="st">{`"${title}"`}</Token>,
         </Line>
         <Line n={3}>
-          <Token kind="nm">{name}</Token>.<Token kind="nm">stack</Token>
-          {"    = {"}
-          {stack.map(({ type, member }, index) => (
-            <React.Fragment key={`${type}-${member}`}>
-              {index > 0 && ", "}
-              <Token kind="ty">{type}</Token>::<Token kind="nm">{member}</Token>
-            </React.Fragment>
-          ))}
-          {"};"}
+          {"    ."}<Token kind="nm">stack</Token>{" = {"}
         </Line>
+        {stack.map(({ type, member }, index) => (
+          <Line key={`${type}-${member}`} n={4 + index}>
+            {"        "}<Token kind="ty">{`project::${type}`}</Token>::
+            <Token kind="nm">{member}</Token>,
+          </Line>
+        ))}
+        <Line n={4 + stack.length}>{"    },"}</Line>
         {["software", "hardware"].map((field, index) => (
-          <Line key={field} n={4 + index}>
-            <Token kind="nm">{name}</Token>.<Token kind="nm">{field}</Token>
-            {" = "}
+          <Line key={field} n={5 + stack.length + index}>
+            {"    ."}<Token kind="nm">{field}</Token>{" = "}
             <a
               href={project[field]}
               target="_blank"
@@ -67,9 +64,10 @@ export default function ProjectFile({ project }) {
             >
               <Token kind="st">{`"${project[field]}"`}</Token>
             </a>
-            ;
+            ,
           </Line>
         ))}
+        <Line n={7 + stack.length}>{"};"}</Line>
       </div>
     </CodeShell>
   );

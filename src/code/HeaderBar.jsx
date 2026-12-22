@@ -7,7 +7,7 @@ export default function HeaderBar() {
     <StickyHeader>
       <Token kind="pp">#include</Token>{" "}
       <a href="/projects/" className="hover:underline">
-        <Token kind="st">"project.hpp"</Token>
+        <Token kind="st">"project.h"</Token>
       </a>
     </StickyHeader>
   );
