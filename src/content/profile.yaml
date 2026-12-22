@@ -1,0 +1,19 @@
+name: saiten
+school: Tokyo Institute of Technology
+grade: M2
+affiliations:
+  - デジタル創作同好会 traP
+  - ロボット技術研究会 Rogy
+
+socials:
+  - label: X / Twitter
+    href: https://twitter.com/saitenntaisei
+    src: /x.png
+    invert: true
+  - label: GitHub
+    href: https://github.com/saitenntaisei
+    src: /github.png
+    invert: true
+  - label: Qiita
+    href: https://qiita.com/saitenntaisei
+    src: /qiita.png
