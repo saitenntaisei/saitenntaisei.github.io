@@ -26,16 +26,21 @@ partTimeJobs:
     month: April
     unit: weeks
     duration: 26
-  - company: SoftBank
-    year: 2024
-    month: August
-    unit: weeks
-    duration: 87
   - company: No9
     year: 2024
     month: February
     unit: weeks
     duration: 53
+  - company: SoftBank
+    year: 2024
+    month: August
+    unit: weeks
+    duration: 87
+  - company: dubguild (current higurashi)
+    year: 2025
+    month: April
+    unit: weeks
+    duration: 32
   - company: OMRON SINIC X
     year: 2025
     month: December
