@@ -104,9 +104,14 @@ test("syntax highlighting preserves token colors and italic comments", () => {
   }
 });
 
-test("internships and part-time jobs preserve each list's dates, durations and order", () => {
+test("part-time jobs precede internships and both lists preserve their YAML order", () => {
   const code = lines(home);
-  for (const [name, rows] of [["Internships", internships], ["PartTimeJobs", partTimeJobs]]) {
+  const sections = [["PartTimeJobs", partTimeJobs], ["Internships", internships]];
+  assert.deepEqual(
+    code.filter((line) => line.startsWith("constexpr Experience ")),
+    sections.map(([name]) => `constexpr Experience ${name}[] = {`),
+  );
+  for (const [name, rows] of sections) {
     assert.deepEqual(
       block(code, `constexpr Experience ${name}[] = {`),
       rows.map(({ company, year, month, unit, duration }) =>
