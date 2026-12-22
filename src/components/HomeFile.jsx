@@ -5,6 +5,7 @@ import Line from "../code/Line.jsx";
 import Token from "../code/Token.jsx";
 import Footer from "../code/Footer.jsx";
 import { LANGS, TOOLS } from "../skillData.js";
+import ProjectLink from "./ProjectLink.jsx";
 
 const HISTORY = [
   { company: "pixiv",    year: 2022, month: "April",     dur: { unit: "weeks", n: 26 } },
@@ -14,7 +15,9 @@ const HISTORY = [
   { company: "M3",       year: 2025, month: "August",    dur: { unit: "weeks", n: 2  } },
 ];
 
-export default function HomeFile() {
+export default function HomeFile({ projects }) {
+  const projectsLine = 26 + HISTORY.length;
+  const mainLine = projectsLine + projects.length + 3;
   return (
     <CodeShell footer={<Footer />}>
       <HeaderBar />
@@ -37,7 +40,7 @@ export default function HomeFile() {
         </Line>
         <Line n={6} />
 
-        <Line n={7}>
+        <Line n={7} id="L-about">
           <Token kind="kw">struct</Token>{" "}
           <Token kind="ty">Profile</Token>{" {"}
         </Line>
@@ -67,7 +70,7 @@ export default function HomeFile() {
         <Line n={14}>{"};"}</Line>
         <Line n={15} />
 
-        <Line n={16}>
+        <Line n={16} id="L-skills">
           <Token kind="kw">static</Token>{" "}
           <Token kind="ty">std::vector</Token>{"<"}
           <Token kind="ty">Project::Skill</Token>{"> "}
@@ -84,7 +87,7 @@ export default function HomeFile() {
         </Line>
         <Line n={17} />
 
-        <Line n={18}>
+        <Line n={18} id="L-history">
           <Token kind="kw">struct</Token>{" "}
           <Token kind="ty">Internship</Token>{" {"}
         </Line>
@@ -120,40 +123,31 @@ export default function HomeFile() {
         <Line n={25 + HISTORY.length} />
 
         {/* projects */}
-        <Line n={31}>
+        <Line n={projectsLine} id="L-projects">
           <Token kind="kw">static</Token>{" "}
           <Token kind="ty">std::vector</Token>{"<"}
           <Token kind="ty">Project::PersonalProject</Token>{"> "}
           <Token kind="nm">personalProjects</Token>{" = {"}
         </Line>
-        <Line n={32}>
-          {"  "}
-          <a href="#/projects/nixie-clock" className="hover:underline">
-            <Token kind="nm">nixie_clock</Token>
-          </a>
-          ,
-        </Line>
-        <Line n={33}>
-          {"  "}
-          <a href="#/projects/vfd-gps-clock" className="hover:underline">
-            <Token kind="nm">vfd_gps_clock</Token>
-          </a>
-          ,
-        </Line>
-        <Line n={34}>{"};"}</Line>
-        <Line n={35} />
+        {projects.map(({ id }, index) => (
+          <Line key={id} n={projectsLine + 1 + index}>
+            {"  "}<ProjectLink id={id} />,
+          </Line>
+        ))}
+        <Line n={mainLine - 2}>{"};"}</Line>
+        <Line n={mainLine - 1} />
 
         {/* main */}
-        <Line n={36}>
+        <Line n={mainLine}>
           <Token kind="kw">void</Token>{" "}
           <Token kind="fn">main</Token>(){" {"}
         </Line>
-        <Line n={37}>
+        <Line n={mainLine + 1}>
           {"  "}<Token kind="ty">std::cout</Token>{" << "}
           <Token kind="st">"Hello World!"</Token>{" << "}
           <Token kind="ty">std::endl</Token>;
         </Line>
-        <Line n={38}>{"}"}</Line>
+        <Line n={mainLine + 2}>{"}"}</Line>
       </div>
     </CodeShell>
   );

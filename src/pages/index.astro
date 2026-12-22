@@ -1,0 +1,22 @@
+---
+import HomeFile from "../components/HomeFile.jsx";
+import Layout from "../layouts/Layout.astro";
+import { getProjects } from "../projects.js";
+
+const projects = await getProjects();
+const projectPaths = ["/projects/", ...projects.map(({ id }) => `/projects/${id}/`)];
+---
+
+<Layout>
+  <HomeFile projects={projects} />
+  <script define:vars={{ projectPaths }}>
+    // Keep bookmarks from the previous hash router working.
+    function redirectLegacyProject() {
+      const path = window.location.hash.slice(1) + "/";
+      if (projectPaths.includes(path)) window.location.replace(path);
+    }
+
+    redirectLegacyProject();
+    window.addEventListener("hashchange", redirectLegacyProject);
+  </script>
+</Layout>

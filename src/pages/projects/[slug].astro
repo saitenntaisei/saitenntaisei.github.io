@@ -1,0 +1,19 @@
+---
+import ProjectFile from "../../components/ProjectFile.jsx";
+import Layout from "../../layouts/Layout.astro";
+import { getProjects } from "../../projects.js";
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<Layout title={project.title}>
+  <ProjectFile project={project} />
+</Layout>
