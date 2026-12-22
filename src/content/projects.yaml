@@ -1,0 +1,31 @@
+- id: nixie-clock
+  title: Nixie Tube Clock
+  stack:
+    - type: Hardware
+      member: NixieTube
+    - type: Lang
+      member: Cpp
+  software: https://github.com/saitenntaisei/nixiecontrol
+  hardware: https://github.com/saitenntaisei/nixie9v
+  media:
+    type: video
+    src: /material/nixie.mp4
+    alt: Nixie tube clock demo
+
+- id: vfd-gps-clock
+  title: VFD Tube GPS Clock
+  stack:
+    - type: Hardware
+      member: VfdTube
+    - type: Hardware
+      member: Rp2040
+    - type: Hardware
+      member: Gps
+    - type: Lang
+      member: Rust
+  software: https://github.com/saitenntaisei/gps-clock
+  hardware: https://github.com/saitenntaisei/gps-clock-pcb
+  media:
+    type: image
+    src: /material/vfd.jpg
+    alt: VFD Tube GPS Clock

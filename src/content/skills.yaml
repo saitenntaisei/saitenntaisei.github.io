@@ -1,0 +1,10 @@
+languages:
+  - Cpp
+  - Python
+  - Matlab
+  - Rust
+  - Go
+
+tools:
+  - Kicad
+  - Inventor
