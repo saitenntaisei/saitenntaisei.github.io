@@ -19,7 +19,8 @@ npm run preview    # Preview docs/ on http://localhost:4173
 - `src/pages/` — Astro routes (`/`, `/projects/`, `/projects/<id>/`)
 - `src/components/` — Shared Astro components
 - `src/layouts/Layout.astro` — Shared page layout
-- `src/content/projects.json` — Project entries (validated by `src/content.config.ts`)
+- `src/content/projects.json` — Project entries validated when Astro generates the project pages
+- `src/content/skills.json` — Languages and tools shared by the home page and project index
 - `public/` — Static assets (`material/`, `CNAME`)
 - `docs/` — Generated output for GitHub Pages (do not edit manually)
 

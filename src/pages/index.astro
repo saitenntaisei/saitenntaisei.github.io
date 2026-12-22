@@ -2,14 +2,14 @@
 import Line from "../components/Line.astro";
 import ProjectLink from "../components/ProjectLink.astro";
 import Token from "../components/Token.astro";
+import projectData from "../content/projects.json";
+import { languages, tools } from "../content/skills.json";
 import Layout from "../layouts/Layout.astro";
-import { getProjects } from "../projects.js";
-import { LANGS, TOOLS } from "../skillData.js";
 
-const projects = await getProjects();
+const projects = projectData.toSorted((a, b) => a.id.localeCompare(b.id));
 const skills = [
-  ...LANGS.map((member) => ["Lang", member]),
-  ...TOOLS.map((member) => ["Tool", member]),
+  ...languages.map((member) => ["Lang", member]),
+  ...tools.map((member) => ["Tool", member]),
 ];
 const internships = [
   { company: "DeNA",     year: 2023, month: "September", unit: "days",  duration: 3 },

@@ -2,25 +2,25 @@
 import Line from "../../components/Line.astro";
 import ProjectLink from "../../components/ProjectLink.astro";
 import Token from "../../components/Token.astro";
+import projectData from "../../content/projects.json";
+import { languages, tools } from "../../content/skills.json";
 import Layout from "../../layouts/Layout.astro";
-import { getProjects } from "../../projects.js";
-import { LANGS, TOOLS } from "../../skillData.js";
 
-const projects = await getProjects();
+const projects = projectData.toSorted((a, b) => a.id.localeCompare(b.id));
 const hardware = ["VfdTube", "Rp2040", "Gps", "NixieTube"];
 
 const hardwareLine = 10;
 const langLine = hardwareLine + hardware.length + 3;
-const toolLine = langLine + LANGS.length + 3;
-const usingLine = toolLine + TOOLS.length + 3;
+const toolLine = langLine + languages.length + 3;
+const usingLine = toolLine + tools.length + 3;
 const structLine = usingLine + 3;
 const namespaceEndLine = structLine + 7;
 const externLine = namespaceEndLine + 2;
 
 const enums = [
   { name: "Hardware", members: hardware, start: hardwareLine },
-  { name: "Lang", members: LANGS, start: langLine },
-  { name: "Tool", members: TOOLS, start: toolLine },
+  { name: "Lang", members: languages, start: langLine },
+  { name: "Tool", members: tools, start: toolLine },
 ];
 ---
 
