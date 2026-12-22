@@ -1,3 +1,14 @@
-# https://www.robotstxt.org/robotstxt.html
+User-agent: Googlebot
+User-agent: bingbot
+User-agent: DuckDuckBot
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+Allow: /
+
+# Applebot otherwise follows the Googlebot rules.
+User-agent: Applebot
+Disallow: /
+
 User-agent: *
-Disallow: *
+Disallow: /
