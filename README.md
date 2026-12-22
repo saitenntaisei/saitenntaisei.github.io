@@ -1,39 +1,49 @@
 # saitenntaisei.github.io
 
-Vite + React portfolio site deployed to GitHub Pages (user site). The production build is emitted to `docs/`.
+Astro portfolio for [saiten.cc](https://saiten.cc/). Astro renders the React
+components to static HTML at build time. Pages work without client-side React.
 
-## Quick Start
-- Install: `npm install`
-- Dev server: `npm run dev` then open `http://localhost:5173`
-- Tests: `npm test`
-- Build: `npm run build` (outputs to `docs/`)
-- Preview production: `npm run preview`
+## Local development
 
-## Project Structure
-- `src/` React source code and tests
-  - `src/main.jsx` app entry
-  - `src/App.jsx` main component
-  - `src/App.test.jsx` example Vitest test
-- `public/` static files copied as-is (e.g., `github.png`, `x.png`)
-- `index.html` Vite HTML entry
-- `docs/` build output served by GitHub Pages
-- `vite.config.js` Vite configuration (build to `docs/`)
-- `tailwind.config.js`, `postcss.config.js` Tailwind + PostCSS
+Use Node.js LTS. With mise activated in your shell, run `mise install` for
+initial setup. Run `mise upgrade node` to refresh an existing installation
+while keeping `node = "lts"` in `mise.toml`.
+If `mise alias get node lts` still shows an older major version, update mise itself to get the current LTS alias.
 
-## Scripts
-- `npm run dev` start Vite with HMR
-- `npm test` run Vitest + Testing Library (jsdom)
-- `npm run build` production build to `docs/`
-- `npm run preview` local preview of the build
-- `npm run deploy` build and push `docs/` to `master`
+```sh
+npm ci
+npm run dev
+```
 
-## Styling
-Tailwind CSS utility classes are used in components. Edit `tailwind.config.js` `content` globs if you add new file types/paths so unused styles are purged correctly.
+Open the URL Astro prints in the terminal. To test and preview the production build, run
 
-## Deployment (GitHub Pages)
-This repo is configured as a user site (`saitenntaisei.github.io`) and serves from the `docs/` folder on the `master` branch. To publish a new version:
+```sh
+npm test -- --run
+npm run build
+npm run preview
+```
 
-1. `npm run build`
-2. `npm run deploy`
+Vitest runs the component tests and builds the site in a temporary directory to
+check the generated pages. The preview server serves `docs/` on port 4173.
 
-For contributor guidance and conventions, see `AGENTS.md`.
+## Editing projects
+
+1. Add the image or video to `public/material/`.
+2. Edit or copy an entry in `src/content/projects.json`. Give each project a
+   unique lowercase, hyphen-separated `id` and set `media.src` to
+   `/material/<filename>`. The collection schema is in `src/content.config.ts`.
+3. Check the links on `/` and `/projects/`. Astro generates a detail page at
+   `/projects/<id>/` for each entry, for example `/projects/nixie-clock/`.
+
+The home page redirects older bookmarks such as `/#/projects` and
+`/#/projects/vfd-gps-clock` to their corresponding pages. Keep existing IDs
+stable to preserve these links.
+
+## GitHub Pages
+
+`npm run build` regenerates `docs/`, including the domain in `public/CNAME`.
+Edit the source files and rebuild to update this directory.
+
+`npm run deploy` builds the site, stages `docs/`, commits all staged changes on
+the current branch, and runs `git push origin main`. Before publishing, review
+`git status` and verify the configured GitHub Pages source.

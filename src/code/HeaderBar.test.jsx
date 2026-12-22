@@ -9,9 +9,9 @@ describe("HeaderBar", () => {
     expect(screen.getByText("1")).toBeInTheDocument();
   });
 
-  it("renders an #include directive linking to the projects anchor", () => {
+  it("renders an #include directive linking to the projects page", () => {
     render(<HeaderBar />);
     const link = screen.getByRole("link", { name: /project\.hpp/ });
-    expect(link).toHaveAttribute("href", "#/projects");
+    expect(link).toHaveAttribute("href", "/projects/");
   });
 });

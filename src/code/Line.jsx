@@ -11,7 +11,7 @@ export default function Line({ n, id, children }) {
       </span>
       <span
         data-role="line-content"
-        className="flex-1 whitespace-pre-wrap break-words"
+        className="flex-1 min-w-0 whitespace-pre-wrap break-words"
       >
         {children}
       </span>

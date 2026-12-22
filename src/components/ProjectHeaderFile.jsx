@@ -3,8 +3,9 @@ import CodeShell from "../code/CodeShell.jsx";
 import Line from "../code/Line.jsx";
 import Token from "../code/Token.jsx";
 import Footer from "../code/Footer.jsx";
+import ProjectLink from "./ProjectLink.jsx";
 
-export default function ProjectHeaderFile() {
+export default function ProjectHeaderFile({ projects }) {
   return (
     <CodeShell footer={<Footer />}>
       <div className="px-4 py-4">
@@ -115,24 +116,15 @@ export default function ProjectHeaderFile() {
           {"} "}<Token kind="cm">{"// namespace Project"}</Token>
         </Line>
         <Line n={41} />
-        <Line n={42}>
-          <Token kind="kw">extern</Token>{" "}
-          <Token kind="ty">Project::PersonalProject</Token>{" "}
-          <a href="#/projects/nixie-clock" className="hover:underline">
-            <Token kind="nm">nixie_clock</Token>
-          </a>
-          ;
-        </Line>
-        <Line n={43}>
-          <Token kind="kw">extern</Token>{" "}
-          <Token kind="ty">Project::PersonalProject</Token>{" "}
-          <a href="#/projects/vfd-gps-clock" className="hover:underline">
-            <Token kind="nm">vfd_gps_clock</Token>
-          </a>
-          ;
-        </Line>
-        <Line n={44} />
-        <Line n={45}>
+        {projects.map(({ id }, index) => (
+          <Line key={id} n={42 + index}>
+            <Token kind="kw">extern</Token>{" "}
+            <Token kind="ty">Project::PersonalProject</Token>{" "}
+            <ProjectLink id={id} />;
+          </Line>
+        ))}
+        <Line n={42 + projects.length} />
+        <Line n={43 + projects.length}>
           <Token kind="pp">#endif</Token>{" "}
           <Token kind="cm">{"// PROJECT_HPP"}</Token>
         </Line>

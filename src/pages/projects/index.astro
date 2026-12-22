@@ -1,0 +1,11 @@
+---
+import ProjectHeaderFile from "../../components/ProjectHeaderFile.jsx";
+import Layout from "../../layouts/Layout.astro";
+import { getProjects } from "../../projects.js";
+
+const projects = await getProjects();
+---
+
+<Layout title="Projects">
+  <ProjectHeaderFile projects={projects} />
+</Layout>

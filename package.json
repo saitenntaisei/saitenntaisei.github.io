@@ -1,16 +1,22 @@
 {
   "name": "saitenntaisei.github.io",
-  "homepage": "https://saitenntaisei.github.io",
+  "homepage": "https://saiten.cc",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.23.4 || ^24.15.0 || >=26.0.0"
+  },
   "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "astro": "^7.5.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview --port 4173",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --port 4173",
     "test": "vitest",
     "deploy": "npm run build && git add docs && git commit -m ':rocket: Deploy' && git push origin main"
   },
@@ -30,12 +36,11 @@
     "@testing-library/jest-dom": "^6.4.2",
     "@testing-library/react": "^14.3.1",
     "@testing-library/user-event": "^14.5.2",
-    "@vitejs/plugin-react-swc": "^3.7.0",
     "autoprefixer": "^10.4.20",
-    "jsdom": "^24.1.0",
+    "jsdom": "^31.3.0",
     "postcss": "^8.5.13",
     "tailwindcss": "^3.4.10",
-    "vite": "^7.3.2",
-    "vitest": "^3.2.4"
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

@@ -31,6 +31,7 @@ amplifyconfiguration*
 # Build output is in docs/ for GitHub Pages and is intentionally tracked.
 
 # Framework caches/artifacts
+.astro
 .next
 .swc
 
