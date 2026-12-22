@@ -91,12 +91,23 @@ test("the home page preserves the profile and line spacing", () => {
   const code = lines(home);
   assert.equal(code[0], '#include "project.h"');
   assert.equal(code[1], "");
-  assert.ok(code.includes(`  std::string name = "${profile.name}";`));
+  assert.ok(code.includes(`  std::string_view name = "${profile.name}";`));
   assert.ok(code.includes(`  Status status = {"${profile.school}", Grade::${profile.grade}};`));
   assert.deepEqual(
     block(code, "  std::vector<Affiliation> affiliations = {", "  };"),
     profile.affiliations.map((name) => `      "${name}",`),
   );
+});
+
+test("the home page and project.h use string_view for all string fields", () => {
+  for (const [doc, fields] of [[home, ["name", "company"]], [index, ["title", "software", "hardware"]]]) {
+    const code = lines(doc);
+    assert.ok(code.includes("#include <string_view>"));
+    assert.ok(!code.includes("#include <string>"));
+    for (const field of fields) {
+      assert.ok(code.some((line) => line.startsWith(`  std::string_view ${field}`)), field);
+    }
+  }
 });
 
 test("syntax highlighting preserves token colors and italic comments", () => {

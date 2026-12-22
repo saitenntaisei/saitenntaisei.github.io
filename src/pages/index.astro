@@ -10,7 +10,7 @@ const { data: profile } = await getEntry("profile", "profile");
 const { data: { skills } } = await getEntry("skills", "skills");
 const { data: { internships, partTimeJobs } } = await getEntry("experience", "experience");
 
-const headers = ["chrono", "iostream", "optional", "string", "string_view", "vector"];
+const headers = ["chrono", "iostream", "optional", "string_view", "vector"];
 const namespaceLine = headers.length + 4;
 const profileLine = namespaceLine + 2;
 const affiliationsLine = profileLine + 3;
@@ -40,7 +40,7 @@ const experiences = [
   <Line n={namespaceLine + 1} />
 
   <Line n={profileLine} id="L-about"><Token kind="kw">struct</Token> <Token kind="ty">Profile</Token>{" {"}</Line>
-  <Line n={profileLine + 1} indent={2}><Token kind="ty">std::string</Token> <Token kind="nm">name</Token> = <Token kind="st">"{profile.name}"</Token>;</Line>
+  <Line n={profileLine + 1} indent={2}><Token kind="ty">std::string_view</Token> <Token kind="nm">name</Token> = <Token kind="st">"{profile.name}"</Token>;</Line>
   <Line n={profileLine + 2} indent={2}>
     <Token kind="ty">Status</Token> <Token kind="nm">status</Token>{" = {"}<Token kind="st">"{profile.school}"</Token>{", "}
     <Token kind="ty">Grade</Token>::<Token kind="nm">{profile.grade}</Token>{"};"}
