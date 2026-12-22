@@ -26,3 +26,13 @@ partTimeJobs:
     month: April
     unit: weeks
     duration: 26
+  - company: SoftBank
+    year: 2024
+    month: August
+    unit: weeks
+    duration: 87
+  - company: No9
+    year: 2024
+    month: February
+    unit: weeks
+    duration: 53
