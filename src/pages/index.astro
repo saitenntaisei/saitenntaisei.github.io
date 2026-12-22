@@ -10,9 +10,13 @@ const { data: profile } = await getEntry("profile", "profile");
 const { data: { skills } } = await getEntry("skills", "skills");
 const { data: { internships, partTimeJobs } } = await getEntry("experience", "experience");
 
-const affiliationsLine = 14;
+const headers = ["chrono", "iostream", "optional", "string", "string_view", "vector"];
+const namespaceLine = headers.length + 4;
+const profileLine = namespaceLine + 2;
+const affiliationsLine = profileLine + 3;
 const skillsLine = affiliationsLine + profile.affiliations.length + 4;
-const historyLine = skillsLine + skills.length + 3;
+const presentLine = skillsLine + skills.length + 3;
+const historyLine = presentLine + 2;
 const jobsLine = historyLine + 6;
 const internshipsLine = jobsLine + partTimeJobs.length + 3;
 const projectsLine = internshipsLine + internships.length + 3;
@@ -32,17 +36,17 @@ const experiences = [
   </header>
 
   <Line n={2} />
-  {["chrono", "iostream", "string", "string_view", "vector"].map((header, i) => (
+  {headers.map((header, i) => (
     <Line n={3 + i}><Token kind="pp">#include</Token> <Token kind="st">{`<${header}>`}</Token></Line>
   ))}
-  <Line n={8} />
+  <Line n={namespaceLine - 1} />
 
-  <Line n={9}><Token kind="kw">namespace</Token> <Token kind="ty">chrono</Token> = <Token kind="ty">std::chrono</Token>;</Line>
-  <Line n={10} />
+  <Line n={namespaceLine}><Token kind="kw">namespace</Token> <Token kind="ty">chrono</Token> = <Token kind="ty">std::chrono</Token>;</Line>
+  <Line n={namespaceLine + 1} />
 
-  <Line n={11} id="L-about"><Token kind="kw">struct</Token> <Token kind="ty">Profile</Token>{" {"}</Line>
-  <Line n={12} indent={2}><Token kind="ty">std::string</Token> <Token kind="nm">name</Token> = <Token kind="st">"{profile.name}"</Token>;</Line>
-  <Line n={13} indent={2}>
+  <Line n={profileLine} id="L-about"><Token kind="kw">struct</Token> <Token kind="ty">Profile</Token>{" {"}</Line>
+  <Line n={profileLine + 1} indent={2}><Token kind="ty">std::string</Token> <Token kind="nm">name</Token> = <Token kind="st">"{profile.name}"</Token>;</Line>
+  <Line n={profileLine + 2} indent={2}>
     <Token kind="ty">Status</Token> <Token kind="nm">status</Token>{" = {"}<Token kind="st">"{profile.school}"</Token>{", "}
     <Token kind="ty">Grade</Token>::<Token kind="nm">{profile.grade}</Token>{"};"}
   </Line>
@@ -62,13 +66,17 @@ const experiences = [
   {skills.map(({ type, member }, i) => (
     <Line n={skillsLine + 1 + i} indent={4}><Token kind="ty">project::{type}</Token>::<Token kind="nm">{member}</Token>,</Line>
   ))}
-  <Line n={historyLine - 2}>{"};"}</Line>
-  <Line n={historyLine - 1} />
+  <Line n={presentLine - 2}>{"};"}</Line>
+  <Line n={presentLine - 1} />
 
-  <Line n={historyLine} id="L-history"><Token kind="kw">struct</Token> <Token kind="ty">Experience</Token>{" {"}</Line>
+  <Line n={presentLine} id="L-history">
+    <Token kind="kw">constexpr</Token> <Token kind="kw">auto</Token> <Token kind="nm">Present</Token> = <Token kind="nm">std::nullopt</Token>{";"}
+  </Line>
+  <Line n={presentLine + 1} />
+  <Line n={historyLine}><Token kind="kw">struct</Token> <Token kind="ty">Experience</Token>{" {"}</Line>
   <Line n={historyLine + 1} indent={2}><Token kind="ty">std::string_view</Token> <Token kind="nm">company</Token>;</Line>
   <Line n={historyLine + 2} indent={2}><Token kind="ty">chrono::year_month</Token> <Token kind="nm">start_date</Token>;</Line>
-  <Line n={historyLine + 3} indent={2}><Token kind="ty">chrono::days</Token> <Token kind="nm">duration</Token>;</Line>
+  <Line n={historyLine + 3} indent={2}><Token kind="ty">std::optional</Token>&lt;<Token kind="ty">chrono::days</Token>&gt; <Token kind="nm">duration</Token>;</Line>
   <Line n={historyLine + 4}>{"};"}</Line>
   <Line n={historyLine + 5} />
   {experiences.map(({ name, rows, start }) => (
@@ -80,7 +88,11 @@ const experiences = [
         <Line n={start + 1 + i} indent={4}>
           {"{"}<Token kind="st">"{company}"</Token>{", "}
           <Token kind="ty">chrono::year</Token>{`{${year}} / `}<Token kind="ty">chrono::</Token><Token kind="nm">{month}</Token>{", "}
-          <Token kind="ty">chrono::{unit}</Token>{`{${duration}}},`}
+          {duration === "present" ? (
+            <Token kind="nm">Present</Token>
+          ) : (
+            <Fragment><Token kind="ty">chrono::{unit}</Token>{`{${duration}}`}</Fragment>
+          )}{"},"}
         </Line>
       ))}
       <Line n={start + 1 + rows.length}>{"};"}</Line>

@@ -36,3 +36,7 @@ partTimeJobs:
     month: February
     unit: weeks
     duration: 53
+  - company: OMRON SINIC X
+    year: 2025
+    month: December
+    duration: present
