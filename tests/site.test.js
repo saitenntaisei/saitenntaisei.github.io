@@ -31,9 +31,9 @@ async function page(path) {
 it("links the home page and project index to static project pages", async () => {
   const home = await page("/");
   const index = await page("/projects/");
-  expect(home.querySelector('a[href="/projects/"]')?.textContent).toContain("project.hpp");
+  expect(home.querySelector('a[href="/projects/"]')?.textContent).toContain("project.h");
   expect(home.getElementById("L-about")).not.toBeNull();
-  expect(index.body.textContent).toContain("PROJECT_HPP");
+  expect(index.body.textContent).toContain("PROJECT_H_");
   for (const [path] of projects) {
     expect(home.querySelector(`a[href="${path}"]`)).not.toBeNull();
     expect(index.querySelector(`a[href="${path}"]`)).not.toBeNull();

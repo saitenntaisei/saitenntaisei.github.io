@@ -36,17 +36,19 @@ describe("ProjectFile", () => {
     );
   });
 
-  it.each(projects)("preserves the C++ notation and spacing for $id", (project) => {
+  it.each(projects)("uses Google C++ Style designated initialization for $id", (project) => {
     const { container } = render(<ProjectFile project={project} />);
     const lines = Array.from(container.querySelectorAll('[data-role="line-content"]'));
     const name = project.id.replaceAll("-", "_");
-    const stack = project.stack.map(({ type, member }) => `${type}::${member}`).join(", ");
     expect(lines.map((line) => line.textContent)).toEqual([
-      `PersonalProject ${name} = {};`,
-      `${name}.title    = "${project.title}";`,
-      `${name}.stack    = {${stack}};`,
-      `${name}.software = "${project.software}";`,
-      `${name}.hardware = "${project.hardware}";`,
+      `project::PersonalProject ${name} = {`,
+      `    .title = "${project.title}",`,
+      `    .stack = {`,
+      ...project.stack.map(({ type, member }) => `        project::${type}::${member},`),
+      `    },`,
+      `    .software = "${project.software}",`,
+      `    .hardware = "${project.hardware}",`,
+      `};`,
     ]);
   });
 });

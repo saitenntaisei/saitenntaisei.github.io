@@ -7,7 +7,7 @@ describe("HomeFile", () => {
   it("renders the sticky header bar with an #include linking to projects", () => {
     render(<HomeFile projects={projects} />);
     expect(
-      screen.getByRole("link", { name: /project\.hpp/ })
+      screen.getByRole("link", { name: /project\.h/ })
     ).toHaveAttribute("href", "/projects/");
   });
 
@@ -24,6 +24,22 @@ describe("HomeFile", () => {
     for (const section of ["about", "skills", "history", "projects", "links"]) {
       expect(document.getElementById(`L-${section}`)).toBeInTheDocument();
     }
+  });
+
+  it("separates internships and part-time jobs", () => {
+    const { container } = render(<HomeFile projects={projects} />);
+    const text = container.textContent;
+    const internshipsBlock = text.match(/Internships\[\]\s*=\s*\{([\s\S]*?)\};/)?.[1];
+    const partTimeJobsBlock = text.match(/PartTimeJobs\[\]\s*=\s*\{([\s\S]*?)\};/)?.[1];
+
+    expect(internshipsBlock).toBeDefined();
+    expect(partTimeJobsBlock).toBeDefined();
+    for (const company of ["DeNA", "Wantedly", "FixStars", "M3"]) {
+      expect(internshipsBlock).toContain(`"${company}"`);
+      expect(partTimeJobsBlock).not.toContain(`"${company}"`);
+    }
+    expect(partTimeJobsBlock).toContain('"pixiv"');
+    expect(internshipsBlock).not.toContain('"pixiv"');
   });
 
   it("links to each project detail page", () => {

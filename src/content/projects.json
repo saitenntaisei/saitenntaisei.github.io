@@ -3,8 +3,8 @@
     "id": "nixie-clock",
     "title": "Nixie Tube Clock",
     "stack": [
-      { "type": "Hardware", "member": "NIXIE_TUBE" },
-      { "type": "Lang", "member": "C++" }
+      { "type": "Hardware", "member": "NixieTube" },
+      { "type": "Lang", "member": "Cpp" }
     ],
     "software": "https://github.com/saitenntaisei/nixiecontrol",
     "hardware": "https://github.com/saitenntaisei/nixie9v",
@@ -18,9 +18,9 @@
     "id": "vfd-gps-clock",
     "title": "VFD Tube GPS Clock",
     "stack": [
-      { "type": "Hardware", "member": "VFD_TUBE" },
-      { "type": "Hardware", "member": "RP2040" },
-      { "type": "Hardware", "member": "GPS" },
+      { "type": "Hardware", "member": "VfdTube" },
+      { "type": "Hardware", "member": "Rp2040" },
+      { "type": "Hardware", "member": "Gps" },
       { "type": "Lang", "member": "Rust" }
     ],
     "software": "https://github.com/saitenntaisei/gps-clock",
