@@ -6,8 +6,14 @@ import { build } from "astro";
 import { JSDOM } from "jsdom";
 import { parse } from "yaml";
 
-const projects = parse(await readFile(new URL("../src/content/projects.yaml", import.meta.url), "utf8"));
-const skills = parse(await readFile(new URL("../src/content/skills.yaml", import.meta.url), "utf8"));
+async function content(name) {
+  return parse(await readFile(new URL(`../src/content/${name}.yaml`, import.meta.url), "utf8"));
+}
+
+const projects = await content("projects");
+const { enums, skills } = await content("skills");
+const { internships, partTimeJobs } = await content("experience");
+const profile = await content("profile");
 
 let outDir;
 let home;
@@ -42,6 +48,14 @@ function lines(doc) {
   return Array.from(doc.querySelectorAll(".line .content"), (line) => line.textContent);
 }
 
+function block(code, declaration, end = "};") {
+  const start = code.indexOf(declaration);
+  assert.notEqual(start, -1, declaration);
+  const stop = code.indexOf(end, start + 1);
+  assert.notEqual(stop, -1, `Missing closing line for ${declaration}`);
+  return code.slice(start + 1, stop);
+}
+
 test("the build emits no JavaScript files or scripts on the home and index pages", async () => {
   const files = await readdir(outDir, { recursive: true });
   assert.deepEqual(files.filter((file) => /\.m?js$/.test(file)), []);
@@ -63,10 +77,12 @@ test("the home page preserves the profile and line spacing", () => {
   const code = lines(home);
   assert.equal(code[0], '#include "project.h"');
   assert.equal(code[1], "");
-  assert.ok(code.includes('  std::string name = "saiten";'));
-  assert.ok(code.includes('  Status status = {"Tokyo Institute of Technology", Grade::M2};'));
-  assert.ok(code.includes('      "デジタル創作同好会 traP",'));
-  assert.ok(code.includes('      "ロボット技術研究会 Rogy",'));
+  assert.ok(code.includes(`  std::string name = "${profile.name}";`));
+  assert.ok(code.includes(`  Status status = {"${profile.school}", Grade::${profile.grade}};`));
+  assert.deepEqual(
+    block(code, "  std::vector<Affiliation> affiliations = {", "  };"),
+    profile.affiliations.map((name) => `      "${name}",`),
+  );
 });
 
 test("syntax highlighting preserves token colors and italic comments", () => {
@@ -75,7 +91,7 @@ test("syntax highlighting preserves token colors and italic comments", () => {
     ["struct", "rgb(255, 123, 114)"],
     ["Profile", "rgb(121, 192, 255)"],
     ["main", "rgb(210, 168, 255)"],
-    ['"saiten"', "rgb(165, 214, 255)"],
+    ['"project.h"', "rgb(165, 214, 255)"],
     ["// repo URL", "rgb(139, 148, 158)", "italic"],
     ["name", "rgb(255, 166, 87)"],
     ["#include", "rgb(255, 123, 114)"],
@@ -88,55 +104,58 @@ test("syntax highlighting preserves token colors and italic comments", () => {
   }
 });
 
-test("internships and part-time jobs are separate", () => {
+test("internships and part-time jobs preserve each list's dates, durations and order", () => {
   const code = lines(home);
-  function companies(name) {
-    const start = code.indexOf(`constexpr Experience ${name}[] = {`);
-    assert.notEqual(start, -1);
-    return code.slice(start + 1, code.indexOf("};", start)).map((line) => line.split('"')[1]);
+  for (const [name, rows] of [["Internships", internships], ["PartTimeJobs", partTimeJobs]]) {
+    assert.deepEqual(
+      block(code, `constexpr Experience ${name}[] = {`),
+      rows.map(({ company, year, month, unit, duration }) =>
+        `    {"${company}", chrono::year{${year}} / chrono::${month}, chrono::${unit}{${duration}}},`
+      ),
+    );
   }
-  assert.deepEqual(companies("Internships"), ["DeNA", "Wantedly", "FixStars", "M3"]);
-  assert.deepEqual(companies("PartTimeJobs"), ["pixiv"]);
 });
 
 test("the footer includes copyright and social links", () => {
   const footer = home.querySelector("footer");
   assert.ok(footer.textContent.includes("© 2026 @saitenntaisei. All rights reserved."));
-  for (const [label, href] of [
-    ["X / Twitter", "https://twitter.com/saitenntaisei"],
-    ["GitHub", "https://github.com/saitenntaisei"],
-    ["Qiita", "https://qiita.com/saitenntaisei"],
-  ]) {
-    assert.equal(footer.querySelector(`a[aria-label="${label}"]`).href, href);
-  }
+  const links = [...footer.querySelectorAll("a")];
+  assert.deepEqual(links.map((link) => link.getAttribute("aria-label")), profile.socials.map(({ label }) => label));
+  links.forEach((link, i) => {
+    const { href, src, invert = false } = profile.socials[i];
+    const icon = link.querySelector("img");
+    assert.equal(link.getAttribute("href"), href);
+    assert.equal(icon.getAttribute("src"), src);
+    assert.equal(icon.classList.contains("invert"), invert);
+  });
 });
 
-test("the home page and project.h list the skills in YAML order", () => {
-  const profile = lines(home);
+test("project.h preserves enum and member order", () => {
   const header = lines(index);
-  const expected = [];
-  for (const [type, members] of [["Lang", skills.languages], ["Tool", skills.tools]]) {
-    const start = header.indexOf(`enum class ${type} {`);
-    assert.notEqual(start, -1);
+  assert.deepEqual(
+    header.filter((line) => line.startsWith("enum class ")),
+    Object.keys(enums).map((type) => `enum class ${type} {`),
+  );
+  for (const [type, members] of Object.entries(enums)) {
     assert.deepEqual(
-      header.slice(start + 1, header.indexOf("};", start)),
+      block(header, `enum class ${type} {`),
       members.map((member) => `  ${member},`),
     );
-    expected.push(...members.map((member) => `    project::${type}::${member},`));
   }
-  const start = profile.indexOf("constexpr project::Skill Skills[] = {");
-  assert.notEqual(start, -1);
-  assert.deepEqual(profile.slice(start + 1, profile.indexOf("};", start)), expected);
 });
 
-test("project.h declares hardware and both pages link to projects in ID order", () => {
+test("the home page lists only the selected skills in YAML order", () => {
+  assert.deepEqual(
+    block(lines(home), "constexpr project::Skill Skills[] = {"),
+    skills.map(({ type, member }) => `    project::${type}::${member},`),
+  );
+});
+
+test("project.h declares each project and both pages link to projects in ID order", () => {
   const code = lines(index);
   assert.equal(code[0], "#ifndef PROJECT_H_");
   assert.ok(code.includes("namespace project {"));
   assert.ok(code.includes("struct PersonalProject {"));
-  for (const member of ["VfdTube", "Rp2040", "Gps", "NixieTube"]) {
-    assert.ok(code.includes(`  ${member},`));
-  }
   const ids = projects.map(({ id }) => id).sort((a, b) => a.localeCompare(b));
   const expectedLinks = ids.map((id) => [`/projects/${id}/`, id.replaceAll("-", "_")]);
   for (const doc of [home, index]) {

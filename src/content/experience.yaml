@@ -1,0 +1,28 @@
+internships:
+  - company: DeNA
+    year: 2023
+    month: September
+    unit: days
+    duration: 3
+  - company: Wantedly
+    year: 2023
+    month: September
+    unit: weeks
+    duration: 3
+  - company: FixStars
+    year: 2025
+    month: March
+    unit: weeks
+    duration: 3
+  - company: M3
+    year: 2025
+    month: August
+    unit: weeks
+    duration: 2
+
+partTimeJobs:
+  - company: pixiv
+    year: 2022
+    month: April
+    unit: weeks
+    duration: 26

@@ -1,9 +1,7 @@
 ---
-const socials = [
-  { href: "https://twitter.com/saitenntaisei", label: "X / Twitter", src: "/x.png", invert: true },
-  { href: "https://github.com/saitenntaisei", label: "GitHub", src: "/github.png", invert: true },
-  { href: "https://qiita.com/saitenntaisei", label: "Qiita", src: "/qiita.png", invert: false },
-];
+import { getEntry } from "astro:content";
+
+const { data: { socials } } = await getEntry("profile", "profile");
 ---
 
 <footer id="L-links">

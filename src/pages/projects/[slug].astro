@@ -6,10 +6,15 @@ import Layout from "../../layouts/Layout.astro";
 
 export async function getStaticPaths() {
   const { data: projects } = await getEntry("projects", "projects");
-  return projects.map((project) => ({
-    params: { slug: project.id },
-    props: { project },
-  }));
+  const { data: { enums } } = await getEntry("skills", "skills");
+  return projects.map((project) => {
+    for (const { type, member } of project.stack) {
+      if (!enums[type].includes(member)) {
+        throw new Error(`projects.yaml (${project.id}): ${type}::${member} is missing from skills.yaml`);
+      }
+    }
+    return { params: { slug: project.id }, props: { project } };
+  });
 }
 
 const { project } = Astro.props;

@@ -6,22 +6,12 @@ import Token from "../components/Token.astro";
 import Layout from "../layouts/Layout.astro";
 
 const { data: projects } = await getEntry("projects", "projects");
-const { data: { languages, tools } } = await getEntry("skills", "skills");
-const skills = [
-  ...languages.map((member) => ["Lang", member]),
-  ...tools.map((member) => ["Tool", member]),
-];
-const internships = [
-  { company: "DeNA",     year: 2023, month: "September", unit: "days",  duration: 3 },
-  { company: "Wantedly", year: 2023, month: "September", unit: "weeks", duration: 3 },
-  { company: "FixStars", year: 2025, month: "March",     unit: "weeks", duration: 3 },
-  { company: "M3",       year: 2025, month: "August",    unit: "weeks", duration: 2 },
-];
-const partTimeJobs = [
-  { company: "pixiv", year: 2022, month: "April", unit: "weeks", duration: 26 },
-];
+const { data: profile } = await getEntry("profile", "profile");
+const { data: { skills } } = await getEntry("skills", "skills");
+const { data: { internships, partTimeJobs } } = await getEntry("experience", "experience");
 
-const skillsLine = 20;
+const affiliationsLine = 14;
+const skillsLine = affiliationsLine + profile.affiliations.length + 4;
 const historyLine = skillsLine + skills.length + 3;
 const internshipsLine = historyLine + 6;
 const jobsLine = internshipsLine + internships.length + 3;
@@ -51,24 +41,25 @@ const experiences = [
   <Line n={10} />
 
   <Line n={11} id="L-about"><Token kind="kw">struct</Token> <Token kind="ty">Profile</Token>{" {"}</Line>
-  <Line n={12} indent={2}><Token kind="ty">std::string</Token> <Token kind="nm">name</Token> = <Token kind="st">"saiten"</Token>;</Line>
+  <Line n={12} indent={2}><Token kind="ty">std::string</Token> <Token kind="nm">name</Token> = <Token kind="st">"{profile.name}"</Token>;</Line>
   <Line n={13} indent={2}>
-    <Token kind="ty">Status</Token> <Token kind="nm">status</Token>{" = {"}<Token kind="st">"Tokyo Institute of Technology"</Token>{", "}
-    <Token kind="ty">Grade</Token>::<Token kind="nm">M2</Token>{"};"}
+    <Token kind="ty">Status</Token> <Token kind="nm">status</Token>{" = {"}<Token kind="st">"{profile.school}"</Token>{", "}
+    <Token kind="ty">Grade</Token>::<Token kind="nm">{profile.grade}</Token>{"};"}
   </Line>
-  <Line n={14} indent={2}>
+  <Line n={affiliationsLine} indent={2}>
     <Token kind="ty">std::vector</Token>&lt;<Token kind="ty">Affiliation</Token>&gt; <Token kind="nm">affiliations</Token>{" = {"}
   </Line>
-  <Line n={15} indent={6}><Token kind="st">"デジタル創作同好会 traP"</Token>,</Line>
-  <Line n={16} indent={6}><Token kind="st">"ロボット技術研究会 Rogy"</Token>,</Line>
-  <Line n={17} indent={2}>{"};"}</Line>
-  <Line n={18}>{"};"}</Line>
-  <Line n={19} />
+  {profile.affiliations.map((name, i) => (
+    <Line n={affiliationsLine + 1 + i} indent={6}><Token kind="st">"{name}"</Token>,</Line>
+  ))}
+  <Line n={skillsLine - 3} indent={2}>{"};"}</Line>
+  <Line n={skillsLine - 2}>{"};"}</Line>
+  <Line n={skillsLine - 1} />
 
   <Line n={skillsLine} id="L-skills">
     <Token kind="kw">constexpr</Token> <Token kind="ty">project::Skill</Token> <Token kind="nm">Skills</Token>[] = {"{"}
   </Line>
-  {skills.map(([type, member], i) => (
+  {skills.map(({ type, member }, i) => (
     <Line n={skillsLine + 1 + i} indent={4}><Token kind="ty">project::{type}</Token>::<Token kind="nm">{member}</Token>,</Line>
   ))}
   <Line n={historyLine - 2}>{"};"}</Line>

@@ -20,8 +20,7 @@ npm run preview    # Preview docs/ on http://localhost:4173
 - `src/components/` — Shared Astro components
 - `src/index.css` — Global styles and shared colors. Page and component styles live in scoped `<style>` blocks.
 - `src/layouts/Layout.astro` — Shared page layout
-- `src/content/projects.yaml` — Project entries shared by the home page, project index and detail pages
-- `src/content/skills.yaml` — Languages and tools shared by the home page and project index
+- `src/content/` — Portfolio data in YAML
 - `src/content.config.ts` — Astro content collection loaders and validation schemas
 - `public/` — Static assets (`material/`, `CNAME`)
 - `docs/` — Generated output for GitHub Pages (do not edit manually)
@@ -30,7 +29,50 @@ All pages are static HTML with no client-side JavaScript.
 
 ## Editing the portfolio
 
-Edit the two YAML files directly. Run `npm test` to validate the data and check the generated pages.
+Edit the YAML files in `src/content/`. Run `npm test` to validate the data and check the generated pages. Line numbers update automatically when lists change.
+
+| File | What it controls |
+| --- | --- |
+| `profile.yaml` | Name, school, grade, affiliations and footer links |
+| `experience.yaml` | The `Internships[]` and `PartTimeJobs[]` arrays |
+| `skills.yaml` | Enum declarations in `project.h` and the home page's `Skills[]` array |
+| `projects.yaml` | Project links, detail pages, media and repository URLs |
+
+### Enums and skills
+
+In `skills.yaml`, `enums` defines the available members in declaration order. Keep `Hardware`, `Lang` and `Tool` because the site references them. The separate `skills` list selects which languages and tools appear on the home page and in which order.
+
+```yaml
+enums:
+  Hardware: [VfdTube, Rp2040, Gps, NixieTube]
+  Lang: [Cpp, Python, Rust, Go]
+  Tool: [Kicad, Inventor]
+skills:
+  - type: Tool
+    member: Kicad
+  - type: Lang
+    member: Go
+```
+
+Skill entries use `Lang` or `Tool`. Project stack entries use `Hardware` or `Lang`. Each member must exist in the matching enum.
+
+### Experience
+
+Add rows to `internships` or `partTimeJobs` in `experience.yaml`. Each list keeps its own order. Use the full English month name and a positive whole number of `days` or `weeks`. Use `[]` for an empty list.
+
+```yaml
+internships:
+  - company: DeNA
+    year: 2023
+    month: September
+    unit: days
+    duration: 3
+partTimeJobs: []
+```
+
+### Profile
+
+In `profile.yaml`, add organization names to `affiliations`. Each item in `socials` needs a `label`, an HTTP or HTTPS `href`, and a root-relative icon path in `src`. Use `invert: true` for dark icons.
 
 ### Projects
 
@@ -53,18 +95,6 @@ Place an image or video in `public/material/` and add a list item to `src/conten
 ```
 
 Use `video` for a video or `image` for a still image. Quote strings containing `: ` or ` #` so YAML treats them as text.
-
-### Skills
-
-Add items to `languages` or `tools` in `src/content/skills.yaml`. Both pages keep the order within each list.
-
-```yaml
-languages:
-  - Cpp
-  - Go
-tools:
-  - Kicad
-```
 
 ## Deployment
 

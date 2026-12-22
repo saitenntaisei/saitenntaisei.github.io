@@ -1,10 +1,29 @@
-languages:
-  - Cpp
-  - Python
-  - Matlab
-  - Rust
-  - Go
+# Enum members in project.h, in declaration order.
+enums:
+  Hardware:
+    - VfdTube
+    - Rp2040
+    - Gps
+    - NixieTube
+  Lang:
+    - Cpp
+    - Python
+    - Matlab
+    - Rust
+    - Go
+  Tool:
+    - Kicad
+    - Inventor
 
-tools:
-  - Kicad
-  - Inventor
+# Members shown in Skills[] on the home page, in display order.
+skills:
+  - type: Lang
+    member: Cpp
+  - type: Lang
+    member: Python
+  - type: Lang
+    member: Go
+  - type: Tool
+    member: Kicad
+  - type: Tool
+    member: Inventor

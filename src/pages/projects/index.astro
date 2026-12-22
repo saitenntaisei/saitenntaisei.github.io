@@ -6,22 +6,18 @@ import Token from "../../components/Token.astro";
 import Layout from "../../layouts/Layout.astro";
 
 const { data: projects } = await getEntry("projects", "projects");
-const { data: { languages, tools } } = await getEntry("skills", "skills");
-const hardware = ["VfdTube", "Rp2040", "Gps", "NixieTube"];
+const { data: { enums } } = await getEntry("skills", "skills");
 
-const hardwareLine = 10;
-const langLine = hardwareLine + hardware.length + 3;
-const toolLine = langLine + languages.length + 3;
-const usingLine = toolLine + tools.length + 3;
+let nextLine = 10;
+const declarations = Object.entries(enums).map(([name, members]) => {
+  const start = nextLine;
+  nextLine += members.length + 3;
+  return { name, members, start };
+});
+const usingLine = nextLine;
 const structLine = usingLine + 3;
 const namespaceEndLine = structLine + 7;
 const externLine = namespaceEndLine + 2;
-
-const enums = [
-  { name: "Hardware", members: hardware, start: hardwareLine },
-  { name: "Lang", members: languages, start: langLine },
-  { name: "Tool", members: tools, start: toolLine },
-];
 ---
 
 <Layout title="Projects">
@@ -36,7 +32,7 @@ const enums = [
   <Line n={8}><Token kind="kw">namespace</Token> <Token kind="ty">project</Token>{" {"}</Line>
   <Line n={9} />
 
-  {enums.map(({ name, members, start }) => (
+  {declarations.map(({ name, members, start }) => (
     <Fragment>
       <Line n={start}><Token kind="kw">enum class</Token> <Token kind="ty">{name}</Token>{" {"}</Line>
       {members.map((member, i) => (
