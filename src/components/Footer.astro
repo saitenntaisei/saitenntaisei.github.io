@@ -1,0 +1,24 @@
+---
+const socials = [
+  { href: "https://twitter.com/saitenntaisei", label: "X / Twitter", src: "/x.png", invert: true },
+  { href: "https://github.com/saitenntaisei", label: "GitHub", src: "/github.png", invert: true },
+  { href: "https://qiita.com/saitenntaisei", label: "Qiita", src: "/qiita.png", invert: false },
+];
+---
+
+<footer id="L-links" class="border-t border-[#30363d] py-8 px-4 flex flex-col items-center gap-3 font-mono text-[12px] text-[#8b949e]">
+  <div class="flex items-center gap-5">
+    {socials.map(({ href, label, src, invert }) => (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={label}
+        class="opacity-80 hover:opacity-100 transition-opacity"
+      >
+        <img src={src} alt="" class:list={["w-6 h-6 object-contain", { invert }]} />
+      </a>
+    ))}
+  </div>
+  <div>© 2026 @saitenntaisei. All rights reserved.</div>
+</footer>

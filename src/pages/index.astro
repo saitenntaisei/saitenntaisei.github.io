@@ -1,22 +1,120 @@
 ---
-import HomeFile from "../components/HomeFile.jsx";
+import Line from "../components/Line.astro";
+import ProjectLink from "../components/ProjectLink.astro";
+import Token from "../components/Token.astro";
 import Layout from "../layouts/Layout.astro";
 import { getProjects } from "../projects.js";
+import { LANGS, TOOLS } from "../skillData.js";
 
 const projects = await getProjects();
-const projectPaths = ["/projects/", ...projects.map(({ id }) => `/projects/${id}/`)];
+const skills = [
+  ...LANGS.map((member) => ["Lang", member]),
+  ...TOOLS.map((member) => ["Tool", member]),
+];
+const internships = [
+  { company: "DeNA",     year: 2023, month: "September", unit: "days",  duration: 3 },
+  { company: "Wantedly", year: 2023, month: "September", unit: "weeks", duration: 3 },
+  { company: "FixStars", year: 2025, month: "March",     unit: "weeks", duration: 3 },
+  { company: "M3",       year: 2025, month: "August",    unit: "weeks", duration: 2 },
+];
+const partTimeJobs = [
+  { company: "pixiv", year: 2022, month: "April", unit: "weeks", duration: 26 },
+];
+
+const skillsLine = 20;
+const historyLine = skillsLine + skills.length + 3;
+const internshipsLine = historyLine + 6;
+const jobsLine = internshipsLine + internships.length + 3;
+const projectsLine = jobsLine + partTimeJobs.length + 3;
+const mainLine = projectsLine + projects.length + 3;
+
+const experiences = [
+  { name: "Internships", rows: internships, start: internshipsLine },
+  { name: "PartTimeJobs", rows: partTimeJobs, start: jobsLine },
+];
 ---
 
 <Layout>
-  <HomeFile projects={projects} />
-  <script define:vars={{ projectPaths }}>
-    // Keep bookmarks from the previous hash router working.
-    function redirectLegacyProject() {
-      const path = window.location.hash.slice(1) + "/";
-      if (projectPaths.includes(path)) window.location.replace(path);
-    }
+  <div class="sticky top-0 z-30 bg-[#0d1117] font-mono text-[13px] leading-7">
+    <div class="flex items-center px-4 pt-3 whitespace-nowrap overflow-x-auto">
+      <span aria-hidden="true" class="select-none text-[#6e7681] pr-3 text-right min-w-[2.5rem]">1</span>
+      <span class="flex-1">
+        <Token kind="pp">#include</Token> <a href="/projects/" class="hover:underline"><Token kind="st">"project.h"</Token></a>
+      </span>
+    </div>
+  </div>
+  <div class="px-4 pb-4">
+    <Line n={2} />
+    {["chrono", "iostream", "string", "string_view", "vector"].map((header, i) => (
+      <Line n={3 + i}><Token kind="pp">#include</Token> <Token kind="st">{`<${header}>`}</Token></Line>
+    ))}
+    <Line n={8} />
 
-    redirectLegacyProject();
-    window.addEventListener("hashchange", redirectLegacyProject);
-  </script>
+    <Line n={9}><Token kind="kw">namespace</Token> <Token kind="ty">chrono</Token> = <Token kind="ty">std::chrono</Token>;</Line>
+    <Line n={10} />
+
+    <Line n={11} id="L-about"><Token kind="kw">struct</Token> <Token kind="ty">Profile</Token>{" {"}</Line>
+    <Line n={12} indent={2}><Token kind="ty">std::string</Token> <Token kind="nm">name</Token> = <Token kind="st">"saiten"</Token>;</Line>
+    <Line n={13} indent={2}>
+      <Token kind="ty">Status</Token> <Token kind="nm">status</Token>{" = {"}<Token kind="st">"Tokyo Institute of Technology"</Token>{", "}
+      <Token kind="ty">Grade</Token>::<Token kind="nm">M2</Token>{"};"}
+    </Line>
+    <Line n={14} indent={2}>
+      <Token kind="ty">std::vector</Token>&lt;<Token kind="ty">Affiliation</Token>&gt; <Token kind="nm">affiliations</Token>{" = {"}
+    </Line>
+    <Line n={15} indent={6}><Token kind="st">"デジタル創作同好会 traP"</Token>,</Line>
+    <Line n={16} indent={6}><Token kind="st">"ロボット技術研究会 Rogy"</Token>,</Line>
+    <Line n={17} indent={2}>{"};"}</Line>
+    <Line n={18}>{"};"}</Line>
+    <Line n={19} />
+
+    <Line n={skillsLine} id="L-skills">
+      <Token kind="kw">constexpr</Token> <Token kind="ty">project::Skill</Token> <Token kind="nm">Skills</Token>[] = {"{"}
+    </Line>
+    {skills.map(([type, member], i) => (
+      <Line n={skillsLine + 1 + i} indent={4}><Token kind="ty">project::{type}</Token>::<Token kind="nm">{member}</Token>,</Line>
+    ))}
+    <Line n={historyLine - 2}>{"};"}</Line>
+    <Line n={historyLine - 1} />
+
+    <Line n={historyLine} id="L-history"><Token kind="kw">struct</Token> <Token kind="ty">Experience</Token>{" {"}</Line>
+    <Line n={historyLine + 1} indent={2}><Token kind="ty">std::string_view</Token> <Token kind="nm">company</Token>;</Line>
+    <Line n={historyLine + 2} indent={2}><Token kind="ty">chrono::year_month</Token> <Token kind="nm">start_date</Token>;</Line>
+    <Line n={historyLine + 3} indent={2}><Token kind="ty">chrono::days</Token> <Token kind="nm">duration</Token>;</Line>
+    <Line n={historyLine + 4}>{"};"}</Line>
+    <Line n={historyLine + 5} />
+    {experiences.map(({ name, rows, start }) => (
+      <Fragment>
+        <Line n={start}>
+          <Token kind="kw">constexpr</Token> <Token kind="ty">Experience</Token> <Token kind="nm">{name}</Token>[] = {"{"}
+        </Line>
+        {rows.map(({ company, year, month, unit, duration }, i) => (
+          <Line n={start + 1 + i} indent={4}>
+            {"{"}<Token kind="st">"{company}"</Token>{", "}
+            <Token kind="ty">chrono::year</Token>{`{${year}} / `}<Token kind="ty">chrono::</Token><Token kind="nm">{month}</Token>{", "}
+            <Token kind="ty">chrono::{unit}</Token>{`{${duration}}},`}
+          </Line>
+        ))}
+        <Line n={start + 1 + rows.length}>{"};"}</Line>
+        <Line n={start + 2 + rows.length} />
+      </Fragment>
+    ))}
+
+    <Line n={projectsLine} id="L-projects">
+      <Token kind="kw">const</Token> <Token kind="ty">std::vector</Token>&lt;<Token kind="ty">project::PersonalProject</Token>{"> "}
+      <Token kind="nm">PersonalProjects</Token>{" = {"}
+    </Line>
+    {projects.map(({ id }, i) => (
+      <Line n={projectsLine + 1 + i} indent={4}><ProjectLink id={id} />,</Line>
+    ))}
+    <Line n={mainLine - 2}>{"};"}</Line>
+    <Line n={mainLine - 1} />
+
+    <Line n={mainLine}><Token kind="kw">int</Token> <Token kind="fn">main</Token>(){" {"}</Line>
+    <Line n={mainLine + 1} indent={2}>
+      <Token kind="ty">std::cout</Token> &lt;&lt; <Token kind="st">"Hello World!"</Token> &lt;&lt; <Token kind="ty">std::endl</Token>{";"}
+    </Line>
+    <Line n={mainLine + 2} indent={2}><Token kind="kw">return</Token> 0;</Line>
+    <Line n={mainLine + 3}>{"}"}</Line>
+  </div>
 </Layout>
