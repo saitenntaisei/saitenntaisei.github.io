@@ -104,6 +104,13 @@ test("syntax highlighting preserves token colors and italic comments", () => {
   }
 });
 
+test("Experience represents current work with Present and an optional duration", () => {
+  const code = lines(home);
+  assert.ok(code.includes("#include <optional>"));
+  assert.ok(code.includes("constexpr auto Present = std::nullopt;"));
+  assert.ok(block(code, "struct Experience {").includes("  std::optional<chrono::days> duration;"));
+});
+
 test("part-time jobs precede internships and both lists preserve their YAML order", () => {
   const code = lines(home);
   const sections = [["PartTimeJobs", partTimeJobs], ["Internships", internships]];
@@ -114,9 +121,10 @@ test("part-time jobs precede internships and both lists preserve their YAML orde
   for (const [name, rows] of sections) {
     assert.deepEqual(
       block(code, `constexpr Experience ${name}[] = {`),
-      rows.map(({ company, year, month, unit, duration }) =>
-        `    {"${company}", chrono::year{${year}} / chrono::${month}, chrono::${unit}{${duration}}},`
-      ),
+      rows.map(({ company, year, month, unit, duration }) => {
+        const period = duration === "present" ? "Present" : `chrono::${unit}{${duration}}`;
+        return `    {"${company}", chrono::year{${year}} / chrono::${month}, ${period}},`;
+      }),
     );
   }
 });

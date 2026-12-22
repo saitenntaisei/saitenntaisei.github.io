@@ -8,16 +8,25 @@ const members = z.array(identifier).refine(
   "Duplicate enum member",
 );
 
-const experience = z.object({
+const experienceBase = z.object({
   company: z.string().min(1),
   year: z.int(),
   month: z.enum([
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",
   ]),
-  unit: z.enum(["days", "weeks"]),
-  duration: z.int().positive(),
 });
+
+const experience = z.union([
+  experienceBase.extend({
+    unit: z.enum(["days", "weeks"]),
+    duration: z.int().positive(),
+  }),
+  experienceBase.extend({
+    unit: z.never().optional(),
+    duration: z.literal("present"),
+  }),
+]);
 
 const project = z.object({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
