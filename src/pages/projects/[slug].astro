@@ -1,28 +1,12 @@
 ---
-import { z } from "astro/zod";
+import { getEntry } from "astro:content";
 import Line from "../../components/Line.astro";
 import Token from "../../components/Token.astro";
-import projects from "../../content/projects.json";
 import Layout from "../../layouts/Layout.astro";
 
-export function getStaticPaths() {
-  const projectSchema = z.object({
-    id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-    title: z.string(),
-    stack: z.array(z.object({
-      type: z.enum(["Hardware", "Lang"]),
-      member: z.string(),
-    })),
-    software: z.url(),
-    hardware: z.url(),
-    media: z.object({
-      type: z.enum(["image", "video"]),
-      src: z.string().startsWith("/material/"),
-      alt: z.string(),
-    }),
-  });
-
-  return z.array(projectSchema).parse(projects).map((project) => ({
+export async function getStaticPaths() {
+  const { data: projects } = await getEntry("projects", "projects");
+  return projects.map((project) => ({
     params: { slug: project.id },
     props: { project },
   }));

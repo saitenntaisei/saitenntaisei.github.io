@@ -1,12 +1,12 @@
 ---
+import { getEntry } from "astro:content";
 import Line from "../../components/Line.astro";
 import ProjectLink from "../../components/ProjectLink.astro";
 import Token from "../../components/Token.astro";
-import projectData from "../../content/projects.json";
-import { languages, tools } from "../../content/skills.json";
 import Layout from "../../layouts/Layout.astro";
 
-const projects = projectData.toSorted((a, b) => a.id.localeCompare(b.id));
+const { data: projects } = await getEntry("projects", "projects");
+const { data: { languages, tools } } = await getEntry("skills", "skills");
 const hardware = ["VfdTube", "Rp2040", "Gps", "NixieTube"];
 
 const hardwareLine = 10;

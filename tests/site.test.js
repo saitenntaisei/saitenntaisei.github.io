@@ -4,7 +4,10 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { build } from "astro";
 import { JSDOM } from "jsdom";
-import projects from "../src/content/projects.json" with { type: "json" };
+import { parse } from "yaml";
+
+const projects = parse(await readFile(new URL("../src/content/projects.yaml", import.meta.url), "utf8"));
+const skills = parse(await readFile(new URL("../src/content/skills.yaml", import.meta.url), "utf8"));
 
 let outDir;
 let home;
@@ -108,7 +111,25 @@ test("the footer includes copyright and social links", () => {
   }
 });
 
-test("project.h declares hardware and each project", () => {
+test("the home page and project.h list the skills in YAML order", () => {
+  const profile = lines(home);
+  const header = lines(index);
+  const expected = [];
+  for (const [type, members] of [["Lang", skills.languages], ["Tool", skills.tools]]) {
+    const start = header.indexOf(`enum class ${type} {`);
+    assert.notEqual(start, -1);
+    assert.deepEqual(
+      header.slice(start + 1, header.indexOf("};", start)),
+      members.map((member) => `  ${member},`),
+    );
+    expected.push(...members.map((member) => `    project::${type}::${member},`));
+  }
+  const start = profile.indexOf("constexpr project::Skill Skills[] = {");
+  assert.notEqual(start, -1);
+  assert.deepEqual(profile.slice(start + 1, profile.indexOf("};", start)), expected);
+});
+
+test("project.h declares hardware and both pages link to projects in ID order", () => {
   const code = lines(index);
   assert.equal(code[0], "#ifndef PROJECT_H_");
   assert.ok(code.includes("namespace project {"));
@@ -116,12 +137,14 @@ test("project.h declares hardware and each project", () => {
   for (const member of ["VfdTube", "Rp2040", "Gps", "NixieTube"]) {
     assert.ok(code.includes(`  ${member},`));
   }
-  for (const { id } of projects) {
-    const name = id.replaceAll("-", "_");
+  const ids = projects.map(({ id }) => id).sort((a, b) => a.localeCompare(b));
+  const expectedLinks = ids.map((id) => [`/projects/${id}/`, id.replaceAll("-", "_")]);
+  for (const doc of [home, index]) {
+    const links = doc.querySelectorAll('a[href^="/projects/"]:not([href="/projects/"])');
+    assert.deepEqual(Array.from(links, (link) => [link.getAttribute("href"), link.textContent]), expectedLinks);
+  }
+  for (const [, name] of expectedLinks) {
     assert.ok(code.includes(`extern project::PersonalProject ${name};`));
-    for (const doc of [home, index]) {
-      assert.equal(doc.querySelector(`a[href="/projects/${id}/"]`).textContent, name);
-    }
   }
 });
 
