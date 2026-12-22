@@ -17,3 +17,6 @@ socials:
   - label: Qiita
     href: https://qiita.com/saitenntaisei
     src: /qiita.png
+  - label: ORCID
+    href: https://orcid.org/0009-0000-1142-4595
+    src: /orcid.svg
