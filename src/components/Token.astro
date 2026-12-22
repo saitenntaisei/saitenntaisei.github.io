@@ -1,4 +1,5 @@
-export const TOKEN_CLASS = {
+---
+const colors = {
   kw: "text-[#ff7b72]",
   ty: "text-[#79c0ff]",
   fn: "text-[#d2a8ff]",
@@ -6,5 +7,13 @@ export const TOKEN_CLASS = {
   cm: "text-[#8b949e] italic",
   nm: "text-[#ffa657]",
   pp: "text-[#ff7b72]",
-  default: "text-[#c9d1d9]",
 };
+
+interface Props {
+  kind: keyof typeof colors;
+}
+
+const { kind } = Astro.props;
+---
+
+<span class={colors[kind]}><slot /></span>

@@ -1,6 +1,6 @@
 # saitenntaisei.github.io
 
-Personal portfolio for [saiten.cc](https://saiten.cc/), built with Astro, React, and Tailwind CSS.
+Personal portfolio for [saiten.cc](https://saiten.cc/), built with Astro and Tailwind CSS.
 
 ## Development
 
@@ -9,7 +9,7 @@ Requires Node.js LTS (`mise install` if using [mise](https://mise.jdx.dev/)).
 ```sh
 npm ci
 npm run dev        # Start dev server
-npm test -- --run  # Run tests
+npm test           # Build and test the generated HTML with Node.js
 npm run build      # Build static site into docs/
 npm run preview    # Preview docs/ on http://localhost:4173
 ```
@@ -17,10 +17,13 @@ npm run preview    # Preview docs/ on http://localhost:4173
 ## Structure
 
 - `src/pages/` — Astro routes (`/`, `/projects/`, `/projects/<id>/`)
-- `src/components/`, `src/code/` — React components rendered to static HTML at build time
+- `src/components/` — Shared Astro components
+- `src/layouts/Layout.astro` — Shared page layout
 - `src/content/projects.json` — Project entries (validated by `src/content.config.ts`)
 - `public/` — Static assets (`material/`, `CNAME`)
 - `docs/` — Generated output for GitHub Pages (do not edit manually)
+
+All pages are static HTML with no client-side JavaScript.
 
 ## Adding a project
 

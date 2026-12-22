@@ -1,26 +1,26 @@
-// @vitest-environment node
-import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { runInNewContext } from "node:vm";
+import { after, before, test } from "node:test";
 import { build } from "astro";
 import { JSDOM } from "jsdom";
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
-
-const projects = [
-  ["/projects/nixie-clock/", "Nixie Tube Clock"],
-  ["/projects/vfd-gps-clock/", "VFD Tube GPS Clock"],
-];
+import projects from "../src/content/projects.json" with { type: "json" };
 
 let outDir;
-beforeAll(async () => {
+let home;
+let index;
+
+before(async () => {
   // Astro moves prerendered assets with rename(), so keep output on the same filesystem.
   await mkdir(".astro", { recursive: true });
   outDir = await mkdtemp(".astro/test-");
   await build({ outDir, logLevel: "silent" });
-}, 30000);
+  home = await page("/");
+  index = await page("/projects/");
+});
 
-afterAll(async () => {
-  await rm(outDir, { recursive: true, force: true });
+after(async () => {
+  if (outDir) await rm(outDir, { recursive: true, force: true });
 });
 
 async function page(path) {
@@ -28,41 +28,123 @@ async function page(path) {
   return new JSDOM(html).window.document;
 }
 
-it("links the home page and project index to static project pages", async () => {
-  const home = await page("/");
-  const index = await page("/projects/");
-  expect(home.querySelector('a[href="/projects/"]')?.textContent).toContain("project.h");
-  expect(home.getElementById("L-about")).not.toBeNull();
-  expect(index.body.textContent).toContain("PROJECT_H_");
-  for (const [path] of projects) {
-    expect(home.querySelector(`a[href="${path}"]`)).not.toBeNull();
-    expect(index.querySelector(`a[href="${path}"]`)).not.toBeNull();
+function lines(doc) {
+  return Array.from(doc.querySelectorAll('[data-role="line-content"]'), (line) => line.textContent);
+}
+
+test("the build emits no JavaScript files or scripts on the home and index pages", async () => {
+  const files = await readdir(outDir, { recursive: true });
+  assert.deepEqual(files.filter((file) => /\.m?js$/.test(file)), []);
+  assert.equal(home.scripts.length, 0);
+  assert.equal(index.scripts.length, 0);
+});
+
+test("the home page links to project.h and has native section anchors", () => {
+  assert.equal(home.querySelector('.sticky [aria-hidden="true"]').textContent, "1");
+  assert.equal(home.querySelector('.sticky a[href="/projects/"]').textContent, '"project.h"');
+  for (const section of ["about", "skills", "history", "projects", "links"]) {
+    assert.ok(home.getElementById(`L-${section}`));
   }
 });
 
-it.each(projects)("prerenders %s without hydration", async (path, title) => {
-  const project = await page(path);
-  expect(project.body.textContent).toContain(title);
-  expect(project.querySelector("astro-island")).toBeNull();
+test("the profile and syntax highlighting survive static rendering", () => {
+  const code = lines(home);
+  assert.equal(code[0], "");
+  assert.ok(code.includes('  std::string name = "saiten";'));
+  assert.ok(code.includes('  Status status = {"Tokyo Institute of Technology", Grade::M2};'));
+  assert.ok(code.includes('      "デジタル創作同好会 traP",'));
+  assert.ok(code.includes('      "ロボット技術研究会 Rogy",'));
+  const tokens = [...home.querySelectorAll("span"), ...index.querySelectorAll("span")];
+  for (const [text, classes] of [
+    ["struct", "text-[#ff7b72]"],
+    ["Profile", "text-[#79c0ff]"],
+    ["main", "text-[#d2a8ff]"],
+    ['"saiten"', "text-[#a5d6ff]"],
+    ["// repo URL", "text-[#8b949e] italic"],
+    ["name", "text-[#ffa657]"],
+    ["#include", "text-[#ff7b72]"],
+  ]) {
+    assert.equal(tokens.find((token) => token.textContent === text)?.className, classes, text);
+  }
 });
 
-it("redirects legacy bookmarks on load and hash changes, preserving home anchors", async () => {
-  const home = await page("/");
-  const script = [...home.scripts].find((el) => el.textContent.includes("hashchange"));
-  const window = new EventTarget();
-  window.location = { hash: "#/projects", replace: vi.fn() };
-  runInNewContext(script.textContent, { window });
-  expect(window.location.replace).toHaveBeenCalledWith("/projects/");
-
-  for (const [path] of projects) {
-    window.location.hash = "#" + path.slice(0, -1);
-    window.dispatchEvent(new Event("hashchange"));
-    expect(window.location.replace).toHaveBeenLastCalledWith(path);
+test("internships and part-time jobs are separate", () => {
+  const code = lines(home);
+  function companies(name) {
+    const start = code.indexOf(`constexpr Experience ${name}[] = {`);
+    assert.notEqual(start, -1);
+    return code.slice(start + 1, code.indexOf("};", start)).map((line) => line.split('"')[1]);
   }
-  window.location.replace.mockClear();
-  for (const hash of ["#L-about", "#/projects/unknown"]) {
-    window.location.hash = hash;
-    window.dispatchEvent(new Event("hashchange"));
-    expect(window.location.replace).not.toHaveBeenCalled();
+  assert.deepEqual(companies("Internships"), ["DeNA", "Wantedly", "FixStars", "M3"]);
+  assert.deepEqual(companies("PartTimeJobs"), ["pixiv"]);
+});
+
+test("the footer includes copyright and social links", () => {
+  const footer = home.querySelector("footer");
+  assert.ok(footer.textContent.includes("© 2026 @saitenntaisei. All rights reserved."));
+  for (const [label, href] of [
+    ["X / Twitter", "https://twitter.com/saitenntaisei"],
+    ["GitHub", "https://github.com/saitenntaisei"],
+    ["Qiita", "https://qiita.com/saitenntaisei"],
+  ]) {
+    assert.equal(footer.querySelector(`a[aria-label="${label}"]`).href, href);
+  }
+});
+
+test("project.h declares hardware and each project", () => {
+  const code = lines(index);
+  assert.equal(code[0], "#ifndef PROJECT_H_");
+  assert.ok(code.includes("namespace project {"));
+  assert.ok(code.includes("struct PersonalProject {"));
+  for (const member of ["VfdTube", "Rp2040", "Gps", "NixieTube"]) {
+    assert.ok(code.includes(`  ${member},`));
+  }
+  for (const { id } of projects) {
+    const name = id.replaceAll("-", "_");
+    assert.ok(code.includes(`extern project::PersonalProject ${name};`));
+    for (const doc of [home, index]) {
+      assert.equal(doc.querySelector(`a[href="/projects/${id}/"]`).textContent, name);
+    }
+  }
+});
+
+for (const { id, title, stack, software, hardware, media } of projects) {
+  test(`${id} renders the project, repositories and media without JavaScript`, async () => {
+    const doc = await page(`/projects/${id}/`);
+    assert.equal(doc.scripts.length, 0);
+    assert.equal(doc.querySelector("astro-island"), null);
+    assert.deepEqual(lines(doc), [
+      `project::PersonalProject ${id.replaceAll("-", "_")} = {`,
+      `    .title = "${title}",`,
+      "    .stack = {",
+      ...stack.map(({ type, member }) => `        project::${type}::${member},`),
+      "    },",
+      `    .software = "${software}",`,
+      `    .hardware = "${hardware}",`,
+      "};",
+    ]);
+    for (const repo of [software, hardware]) {
+      assert.equal(doc.querySelector(`a[href="${repo}"]`).textContent, `"${repo}"`);
+    }
+    if (media.type === "video") {
+      const video = doc.querySelector("video");
+      assert.equal(video.getAttribute("src"), media.src);
+      assert.equal(video.getAttribute("aria-label"), media.alt);
+      for (const attr of ["autoplay", "loop", "muted", "playsinline"]) {
+        assert.ok(video.hasAttribute(attr));
+      }
+    } else {
+      assert.equal(doc.querySelector("img").getAttribute("src"), media.src);
+      assert.equal(doc.querySelector("img").alt, media.alt);
+    }
+  });
+}
+
+test("line numbers are sequential and no template newlines leak into the code", async () => {
+  const details = await Promise.all(projects.map(({ id }) => page(`/projects/${id}/`)));
+  for (const doc of [home, index, ...details]) {
+    const numbers = doc.querySelectorAll('span[aria-hidden="true"]');
+    numbers.forEach((number, i) => assert.equal(number.textContent, String(i + 1)));
+    for (const line of lines(doc)) assert.doesNotMatch(line, /[\r\n]/);
   }
 });
