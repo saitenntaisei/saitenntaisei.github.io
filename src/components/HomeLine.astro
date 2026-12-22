@@ -1,0 +1,96 @@
+---
+import type { ComponentProps } from "astro/types";
+import Line from "./Line.astro";
+
+type Props = ComponentProps<typeof Line>;
+
+const { n, indent = 0 } = Astro.props;
+const target = `L${n}`;
+const lookback = 5;
+---
+
+<div class="source" id={target} style={`grid-row: ${n}`}>
+  {n === 1 ? (
+    <div class="switch">
+      <div class="preview"><Line {...Astro.props}><slot /></Line></div>
+    </div>
+  ) : (
+    <Line {...Astro.props}><slot /></Line>
+  )}
+</div>
+<div class="range" style={`--end: ${n + lookback}`}>
+  <div class="switch">
+    <div class="preview">
+      <div inert>
+        <span>{n}</span>
+        <span>{" ".repeat(indent)}<slot /></span>
+      </div>
+      <a href={`#${target}`} aria-label={`Go to line ${n}`} tabindex="-1"></a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .source {
+    grid-column: 1;
+  }
+
+  /* Keep the original project.h link clickable at the top of the page. */
+  .source:first-child {
+    z-index: 2;
+  }
+
+  /* Each preview sticks until its range ends. Shorter ranges sit on top. */
+  .range {
+    grid-column: 1;
+    grid-row: 1 / span var(--end);
+    order: calc(-1 * var(--end));
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* The two scales cancel while pinned. At the end of the range the inner
+     sticky element moves 1px within its parent, lifting the whole preview
+     offscreen so two half-lines never share the same link area. */
+  .switch {
+    --scale: -64;
+    position: sticky;
+    top: 0;
+    height: calc(1lh + 1px);
+    transform-origin: top;
+    transform: scaleY(var(--scale));
+  }
+
+  .preview {
+    position: sticky;
+    top: 0;
+    transform-origin: top;
+    transform: scaleY(calc(1 / var(--scale)));
+    background: var(--background);
+    box-shadow: 0 1px var(--border);
+    user-select: none;
+  }
+
+  .preview > div[inert] {
+    display: flex;
+  }
+
+  .preview span:first-child {
+    min-width: 2.5rem;
+    padding-right: 0.75rem;
+    text-align: right;
+    color: #6e7681;
+  }
+
+  .preview span:last-child {
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .preview > a {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+  }
+</style>

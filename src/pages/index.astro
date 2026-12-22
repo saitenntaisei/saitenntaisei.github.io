@@ -1,6 +1,6 @@
 ---
 import { getEntry } from "astro:content";
-import Line from "../components/Line.astro";
+import Line from "../components/HomeLine.astro";
 import ProjectLink from "../components/ProjectLink.astro";
 import Token from "../components/Token.astro";
 import Layout from "../layouts/Layout.astro";
@@ -29,12 +29,7 @@ const experiences = [
 ---
 
 <Layout>
-  <header slot="header">
-    <div>
-      <Line n={1}><Token kind="pp">#include</Token> <a href="/projects/"><Token kind="st">"project.h"</Token></a></Line>
-    </div>
-  </header>
-
+  <Line n={1}><Token kind="pp">#include</Token> <a href="/projects/"><Token kind="st">"project.h"</Token></a></Line>
   <Line n={2} />
   {headers.map((header, i) => (
     <Line n={3 + i}><Token kind="pp">#include</Token> <Token kind="st">{`<${header}>`}</Token></Line>
@@ -117,18 +112,3 @@ const experiences = [
   <Line n={mainLine + 2} indent={2}><Token kind="kw">return</Token> 0;</Line>
   <Line n={mainLine + 3}>{"}"}</Line>
 </Layout>
-
-<style>
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    overflow-x: auto;
-    background: var(--background);
-  }
-
-  header > div {
-    min-width: max-content;
-    padding: 0.75rem 1rem 0;
-  }
-</style>

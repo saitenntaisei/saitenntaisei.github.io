@@ -19,7 +19,6 @@ const { title } = Astro.props;
       <div class="container">
         <slot name="hero" />
         <div class="file">
-          <slot name="header" />
           <div class="lines">
             <slot />
           </div>
@@ -50,10 +49,8 @@ const { title } = Astro.props;
   }
 
   .lines {
-    padding: 0 1rem 1rem;
-  }
-
-  .lines:first-child {
-    padding-top: 1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
   }
 </style>
