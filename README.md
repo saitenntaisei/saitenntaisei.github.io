@@ -29,4 +29,6 @@ npm run preview    # Preview docs/ on http://localhost:4173
 
 ## Deployment
 
-`npm run deploy` builds `docs/`, commits, and pushes to `main` (GitHub Pages serves `/docs` from `main`).
+On every push to `main`, GitHub Actions automatically deploys to GitHub Pages after the tests and build pass. Do not commit `docs/`.
+
+To redeploy the remote `main` branch manually, run `npm run deploy` with an authenticated GitHub CLI. This command does not commit or push local changes.

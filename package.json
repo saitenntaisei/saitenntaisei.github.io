@@ -18,7 +18,7 @@
     "build": "astro build",
     "preview": "astro preview --port 4173",
     "test": "vitest",
-    "deploy": "npm run build && git add docs && git commit -m ':rocket: Deploy' && git push origin main"
+    "deploy": "gh workflow run pages.yml --ref main"
   },
   "browserslist": {
     "production": [
