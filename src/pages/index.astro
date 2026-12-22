@@ -13,14 +13,14 @@ const { data: { internships, partTimeJobs } } = await getEntry("experience", "ex
 const affiliationsLine = 14;
 const skillsLine = affiliationsLine + profile.affiliations.length + 4;
 const historyLine = skillsLine + skills.length + 3;
-const internshipsLine = historyLine + 6;
-const jobsLine = internshipsLine + internships.length + 3;
-const projectsLine = jobsLine + partTimeJobs.length + 3;
+const jobsLine = historyLine + 6;
+const internshipsLine = jobsLine + partTimeJobs.length + 3;
+const projectsLine = internshipsLine + internships.length + 3;
 const mainLine = projectsLine + projects.length + 3;
 
 const experiences = [
-  { name: "Internships", rows: internships, start: internshipsLine },
   { name: "PartTimeJobs", rows: partTimeJobs, start: jobsLine },
+  { name: "Internships", rows: internships, start: internshipsLine },
 ];
 ---
 
