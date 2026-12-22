@@ -28,7 +28,8 @@ dist-ssr
 amplify_outputs*
 amplifyconfiguration*
 
-# Build output is in docs/ for GitHub Pages and is intentionally tracked.
+# Astro build output for GitHub Pages
+/docs/
 
 # Framework caches/artifacts
 .astro
