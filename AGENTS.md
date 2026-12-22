@@ -1,17 +1,20 @@
 # Repository Guidelines
 
-This repository hosts a Vite + React site published via GitHub Pages. Use this guide to develop, test, and deploy changes safely and consistently.
+This repository hosts an Astro + React site published via GitHub Pages. Use this guide to develop, test, and deploy changes safely and consistently.
 
 ## Project Structure & Module Organization
-- `src/` React source (components, styles, tests). Example: `src/App.js`, `src/App.test.js`.
+- `src/pages/` Astro routes with the shared `src/layouts/Layout.astro`.
+- `src/components/` and `src/code/` React components rendered at build time and their tests.
+- `src/content/projects.json` Project data validated by `src/content.config.ts`.
 - `public/` Static assets copied as-is to the build.
 - `docs/` Built site output for GitHub Pages. Do not edit by hand.
-- `tailwind.config.js` Tailwind setup; scans `./index.html` and `./src/**/*`.
-- `package.json` Scripts and dependencies; Vite config in `vite.config.js`.
+- `tailwind.config.js` Tailwind setup for `./src/**/*.{astro,js,jsx,ts,tsx}`.
+- `package.json` Scripts and dependencies. Astro and Vitest use `astro.config.mjs` and `vitest.config.js`.
 
 ## Build, Test, and Development Commands
-- `npm run dev` Run Vite dev server with fast HMR.
-- `npm test` Run Vitest + Testing Library in watch mode.
+- `npm ci` Install dependencies with Node.js LTS. Use `mise install` for initial setup and `mise upgrade node` for updates.
+- `npm run dev` Run the Astro development server.
+- `npm test` Run Vitest in watch mode. Use `npm test -- --run` for a single pass.
 - `npm run build` Produce production build into `docs/` (served by Pages).
 - `npm run preview` Preview the production build locally.
 - `npm run deploy` Build into `docs/`, commit, and push to `master`.
@@ -25,7 +28,7 @@ This repository hosts a Vite + React site published via GitHub Pages. Use this g
 
 ## Testing Guidelines
 - Frameworks: Vitest + React Testing Library (`jsdom` env).
-- Location: co-locate as `*.test.js(x)` in `src/` (e.g., `src/MyComponent.test.jsx`).
+- Co-locate `*.test.js(x)` component tests in `src/`. The Node integration test in `tests/site.test.js` builds and checks the static pages.
 - Scope: cover rendering, user interactions, and accessibility roles. Add tests for new components/behaviors.
 - Run: `npm test` locally before opening a PR.
 
