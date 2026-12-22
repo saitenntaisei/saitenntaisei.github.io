@@ -24,7 +24,7 @@ const externLine = namespaceEndLine + 2;
   <Line n={1}><Token kind="pp">#ifndef</Token> <Token kind="nm">PROJECT_H_</Token></Line>
   <Line n={2}><Token kind="pp">#define</Token> <Token kind="nm">PROJECT_H_</Token></Line>
   <Line n={3} />
-  {["string", "variant", "vector"].map((header, i) => (
+  {["string_view", "variant", "vector"].map((header, i) => (
     <Line n={4 + i}><Token kind="pp">#include</Token> <Token kind="st">{`<${header}>`}</Token></Line>
   ))}
   <Line n={7} />
@@ -54,13 +54,13 @@ const externLine = namespaceEndLine + 2;
   <Line n={usingLine + 2} />
 
   <Line n={structLine}><Token kind="kw">struct</Token> <Token kind="ty">PersonalProject</Token>{" {"}</Line>
-  <Line n={structLine + 1} indent={2}><Token kind="ty">std::string</Token> <Token kind="nm">title</Token>;</Line>
+  <Line n={structLine + 1} indent={2}><Token kind="ty">std::string_view</Token> <Token kind="nm">title</Token>;</Line>
   <Line n={structLine + 2} indent={2}>
     <Token kind="ty">std::vector</Token>&lt;<Token kind="ty">StackItem</Token>&gt; <Token kind="nm">stack</Token>{";"}
   </Line>
   {["software", "hardware"].map((field, i) => (
     <Line n={structLine + 3 + i} indent={2}>
-      <Token kind="ty">std::string</Token> <Token kind="nm">{field}</Token>{";  "}<Token kind="cm">// repo URL</Token>
+      <Token kind="ty">std::string_view</Token> <Token kind="nm">{field}</Token>{";  "}<Token kind="cm">// repo URL</Token>
     </Line>
   ))}
   <Line n={structLine + 5}>{"};"}</Line>
