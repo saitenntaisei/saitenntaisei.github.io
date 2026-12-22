@@ -1,19 +1,22 @@
 ---
-const colors = {
-  kw: "text-[#ff7b72]",
-  ty: "text-[#79c0ff]",
-  fn: "text-[#d2a8ff]",
-  st: "text-[#a5d6ff]",
-  cm: "text-[#8b949e] italic",
-  nm: "text-[#ffa657]",
-  pp: "text-[#ff7b72]",
-};
-
 interface Props {
-  kind: keyof typeof colors;
+  kind: "kw" | "ty" | "fn" | "st" | "cm" | "nm" | "pp";
 }
 
 const { kind } = Astro.props;
 ---
 
-<span class={colors[kind]}><slot /></span>
+<span class={kind}><slot /></span>
+
+<style>
+  .kw, .pp { color: #ff7b72; }
+  .ty { color: #79c0ff; }
+  .fn { color: #d2a8ff; }
+  .st { color: #a5d6ff; }
+  .nm { color: #ffa657; }
+
+  .cm {
+    color: var(--muted);
+    font-style: italic;
+  }
+</style>

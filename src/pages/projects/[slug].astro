@@ -34,38 +34,69 @@ const name = id.replaceAll("-", "_");
 ---
 
 <Layout title={title}>
-  <div slot="hero" class="px-4 pb-6 flex justify-center">
+  <div slot="hero" class="preview">
     {media.type === "video" ? (
-      <div class="relative aspect-square w-full max-w-sm sm:max-w-lg overflow-clip">
-        <video
-          src={media.src}
-          aria-label={media.alt}
-          class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-90 h-full max-w-none rounded-lg border border-[#30363d]"
-          autoplay
-          loop
-          muted
-          playsinline
-        />
+      <div class="video-frame">
+        <video src={media.src} aria-label={media.alt} autoplay loop muted playsinline />
       </div>
     ) : (
-      <img src={media.src} alt={media.alt} class="w-full max-w-2xl rounded-lg border border-[#30363d]" />
+      <img src={media.src} alt={media.alt} />
     )}
   </div>
 
-  <div class="px-4 py-4">
-    <Line n={1}><Token kind="ty">project::PersonalProject</Token> <Token kind="nm">{name}</Token>{" = {"}</Line>
-    <Line n={2} indent={4}>.<Token kind="nm">title</Token> = <Token kind="st">"{title}"</Token>,</Line>
-    <Line n={3} indent={4}>.<Token kind="nm">stack</Token>{" = {"}</Line>
-    {stack.map(({ type, member }, i) => (
-      <Line n={4 + i} indent={8}><Token kind="ty">project::{type}</Token>::<Token kind="nm">{member}</Token>,</Line>
-    ))}
-    <Line n={4 + stack.length} indent={4}>{"},"}</Line>
-    {["software", "hardware"].map((field, i) => (
-      <Line n={5 + stack.length + i} indent={4}>
-        {"."}<Token kind="nm">{field}</Token>{" = "}
-        <a href={project[field]} target="_blank" rel="noopener noreferrer" class="hover:underline"><Token kind="st">"{project[field]}"</Token></a>{","}
-      </Line>
-    ))}
-    <Line n={7 + stack.length}>{"};"}</Line>
-  </div>
+  <Line n={1}><Token kind="ty">project::PersonalProject</Token> <Token kind="nm">{name}</Token>{" = {"}</Line>
+  <Line n={2} indent={4}>.<Token kind="nm">title</Token> = <Token kind="st">"{title}"</Token>,</Line>
+  <Line n={3} indent={4}>.<Token kind="nm">stack</Token>{" = {"}</Line>
+  {stack.map(({ type, member }, i) => (
+    <Line n={4 + i} indent={8}><Token kind="ty">project::{type}</Token>::<Token kind="nm">{member}</Token>,</Line>
+  ))}
+  <Line n={4 + stack.length} indent={4}>{"},"}</Line>
+  {["software", "hardware"].map((field, i) => (
+    <Line n={5 + stack.length + i} indent={4}>
+      {"."}<Token kind="nm">{field}</Token>{" = "}
+      <a href={project[field]} target="_blank" rel="noopener noreferrer"><Token kind="st">"{project[field]}"</Token></a>{","}
+    </Line>
+  ))}
+  <Line n={7 + stack.length}>{"};"}</Line>
 </Layout>
+
+<style>
+  .preview {
+    display: flex;
+    justify-content: center;
+    padding: 0 1rem 1.5rem;
+  }
+
+  img,
+  video {
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+  }
+
+  img {
+    width: 100%;
+    max-width: 42rem;
+  }
+
+  .video-frame {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 24rem;
+    overflow: clip;
+  }
+
+  @media (min-width: 640px) {
+    .video-frame {
+      max-width: 32rem;
+    }
+  }
+
+  video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 100%;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+</style>

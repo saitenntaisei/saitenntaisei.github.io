@@ -6,7 +6,7 @@ const { title } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" class="bg-[#0d1117] motion-safe:scroll-smooth scroll-pt-10">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,15 +14,46 @@ const { title } = Astro.props;
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <title>{title ? `${title} | saiten's Portfolio` : "saiten's Portfolio"}</title>
   </head>
-  <body class="min-h-screen bg-[#0d1117] text-[#c9d1d9] font-mono antialiased">
-    <main style="background: repeating-linear-gradient(45deg, #0d1117 0 16px, #161b22 16px 32px)">
-      <div class="max-w-4xl mx-auto py-8">
+  <body>
+    <main>
+      <div class="container">
         <slot name="hero" />
-        <div class="bg-[#0d1117] border border-[#30363d] rounded-lg">
-          <slot />
+        <div class="file">
+          <slot name="header" />
+          <div class="lines">
+            <slot />
+          </div>
         </div>
       </div>
     </main>
     <Footer />
   </body>
 </html>
+
+<style>
+  main {
+    background: repeating-linear-gradient(45deg, var(--background) 0 16px, #161b22 16px 32px);
+  }
+
+  .container {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 2rem 0;
+  }
+
+  .file {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    font-size: 13px;
+    line-height: 1.75rem;
+  }
+
+  .lines {
+    padding: 0 1rem 1rem;
+  }
+
+  .lines:first-child {
+    padding-top: 1rem;
+  }
+</style>
