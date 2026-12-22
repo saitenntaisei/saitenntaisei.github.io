@@ -64,13 +64,27 @@ test("the build emits no JavaScript files or scripts on the home and index pages
 });
 
 test("the home page links to project.h and has native section anchors", () => {
-  const header = home.querySelector("header");
-  assert.equal(home.defaultView.getComputedStyle(header).position, "sticky");
-  assert.equal(header.querySelector('[aria-hidden="true"]').textContent, "1");
-  assert.equal(header.querySelector('a[href="/projects/"]').textContent, '"project.h"');
+  assert.equal(home.querySelector('#L1 a[href="/projects/"]').textContent, '"project.h"');
   for (const section of ["about", "skills", "history", "projects", "links"]) {
     assert.ok(home.getElementById(`L-${section}`));
   }
+});
+
+test("sticky previews show the line five rows back and link to its original code", () => {
+  const code = lines(home);
+  const previews = home.querySelectorAll(".range");
+  assert.equal(previews.length, code.length);
+  previews.forEach((range, i) => {
+    const n = i + 1;
+    assert.equal(Number(range.style.getPropertyValue("--end")), n + 5);
+    const preview = range.querySelector(".preview");
+    assert.equal(home.defaultView.getComputedStyle(preview).position, "sticky");
+    assert.equal(preview.querySelector("[inert] > span:first-child").textContent, String(n));
+    assert.equal(preview.querySelector("[inert] > span:last-child").textContent, code[i]);
+    const href = preview.querySelector(":scope > a").getAttribute("href");
+    assert.equal(href, `#L${n}`);
+    assert.equal(home.querySelector(`${href} .content`).textContent, code[i]);
+  });
 });
 
 test("the home page preserves the profile and line spacing", () => {
@@ -172,7 +186,7 @@ test("project.h declares each project and both pages link to projects in ID orde
   const ids = projects.map(({ id }) => id).sort((a, b) => a.localeCompare(b));
   const expectedLinks = ids.map((id) => [`/projects/${id}/`, id.replaceAll("-", "_")]);
   for (const doc of [home, index]) {
-    const links = doc.querySelectorAll('a[href^="/projects/"]:not([href="/projects/"])');
+    const links = doc.querySelectorAll('.line a[href^="/projects/"]:not([href="/projects/"])');
     assert.deepEqual(Array.from(links, (link) => [link.getAttribute("href"), link.textContent]), expectedLinks);
   }
   for (const [, name] of expectedLinks) {
