@@ -33,11 +33,11 @@ const name = id.replaceAll("-", "_");
     )}
   </div>
 
-  <Line n={1}><Token kind="ty">project::PersonalProject</Token> <Token kind="nm">{name}</Token>{" = {"}</Line>
+  <Line n={1}><Token kind="ty" scope="project">PersonalProject</Token> <Token kind="nm">{name}</Token>{" = {"}</Line>
   <Line n={2} indent={4}>.<Token kind="nm">title</Token> = <Token kind="st">"{title}"</Token>,</Line>
   <Line n={3} indent={4}>.<Token kind="nm">stack</Token>{" = {"}</Line>
   {stack.map(({ type, member }, i) => (
-    <Line n={4 + i} indent={8}><Token kind="ty">project::{type}</Token>::<Token kind="nm">{member}</Token>,</Line>
+    <Line n={4 + i} indent={8}><Token kind="ty" scope="project">{type}</Token>::<Token kind="constant">{member}</Token>,</Line>
   ))}
   <Line n={4 + stack.length} indent={4}>{"},"}</Line>
   {["software", "hardware"].map((field, i) => (

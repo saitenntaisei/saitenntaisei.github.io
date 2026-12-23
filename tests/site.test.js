@@ -110,22 +110,28 @@ test("the home page and project.h use string_view for all string fields", () => 
   }
 });
 
-test("syntax highlighting preserves token colors and italic comments", () => {
+test("syntax highlighting uses the VS Code Dark Modern palette", () => {
+  assert.equal(home.defaultView.getComputedStyle(home.querySelector(".content")).color, "rgb(204, 204, 204)");
   const tokens = [...home.querySelectorAll(".content span"), ...index.querySelectorAll(".content span")];
-  for (const [text, color, fontStyle = "normal"] of [
-    ["struct", "rgb(255, 123, 114)"],
-    ["Profile", "rgb(121, 192, 255)"],
-    ["main", "rgb(210, 168, 255)"],
-    ['"project.h"', "rgb(165, 214, 255)"],
-    ["// repo URL", "rgb(139, 148, 158)", "italic"],
-    ["name", "rgb(255, 166, 87)"],
-    ["#include", "rgb(255, 123, 114)"],
+  for (const [text, color] of [
+    ["struct", "rgb(86, 156, 214)"],
+    ["Profile", "rgb(78, 201, 176)"],
+    ["std", "rgb(78, 201, 176)"],
+    ["main", "rgb(220, 220, 170)"],
+    ['"project.h"', "rgb(206, 145, 120)"],
+    ["// repo URL", "rgb(106, 153, 85)"],
+    ["name", "rgb(156, 220, 254)"],
+    ["Present", "rgb(79, 193, 255)"],
+    ["0", "rgb(181, 206, 168)"],
+    ["#include", "rgb(197, 134, 192)"],
+    ["return", "rgb(197, 134, 192)"],
+    ["using", "rgb(197, 134, 192)"],
   ]) {
     const token = tokens.find((el) => el.textContent === text);
     assert.ok(token, text);
     const style = token.ownerDocument.defaultView.getComputedStyle(token);
     assert.equal(style.color, color, text);
-    assert.equal(style.fontStyle, fontStyle, text);
+    assert.equal(style.fontStyle, "normal", text);
   }
 });
 

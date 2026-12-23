@@ -36,17 +36,17 @@ const experiences = [
   ))}
   <Line n={namespaceLine - 1} />
 
-  <Line n={namespaceLine}><Token kind="kw">namespace</Token> <Token kind="ty">chrono</Token> = <Token kind="ty">std::chrono</Token>;</Line>
+  <Line n={namespaceLine}><Token kind="kw">namespace</Token> <Token kind="ty">chrono</Token> = <Token kind="ty" scope="std">chrono</Token>;</Line>
   <Line n={namespaceLine + 1} />
 
   <Line n={profileLine} id="L-about"><Token kind="kw">struct</Token> <Token kind="ty">Profile</Token>{" {"}</Line>
-  <Line n={profileLine + 1} indent={2}><Token kind="ty">std::string_view</Token> <Token kind="nm">name</Token> = <Token kind="st">"{profile.name}"</Token>;</Line>
+  <Line n={profileLine + 1} indent={2}><Token kind="ty" scope="std">string_view</Token> <Token kind="nm">name</Token> = <Token kind="st">"{profile.name}"</Token>;</Line>
   <Line n={profileLine + 2} indent={2}>
     <Token kind="ty">Status</Token> <Token kind="nm">status</Token>{" = {"}<Token kind="st">"{profile.school}"</Token>{", "}
-    <Token kind="ty">Grade</Token>::<Token kind="nm">{profile.grade}</Token>{"};"}
+    <Token kind="constant" scope="Grade">{profile.grade}</Token>{"};"}
   </Line>
   <Line n={affiliationsLine} indent={2}>
-    <Token kind="ty">std::vector</Token>&lt;<Token kind="ty">Affiliation</Token>&gt; <Token kind="nm">affiliations</Token>{" = {"}
+    <Token kind="ty" scope="std">vector</Token>&lt;<Token kind="ty">Affiliation</Token>&gt; <Token kind="nm">affiliations</Token>{" = {"}
   </Line>
   {profile.affiliations.map((name, i) => (
     <Line n={affiliationsLine + 1 + i} indent={6}><Token kind="st">"{name}"</Token>,</Line>
@@ -56,37 +56,37 @@ const experiences = [
   <Line n={skillsLine - 1} />
 
   <Line n={skillsLine} id="L-skills">
-    <Token kind="kw">constexpr</Token> <Token kind="ty">project::Skill</Token> <Token kind="nm">Skills</Token>[] = {"{"}
+    <Token kind="kw">constexpr</Token> <Token kind="ty" scope="project">Skill</Token> <Token kind="constant">Skills</Token>[] = {"{"}
   </Line>
   {skills.map(({ type, member }, i) => (
-    <Line n={skillsLine + 1 + i} indent={4}><Token kind="ty">project::{type}</Token>::<Token kind="nm">{member}</Token>,</Line>
+    <Line n={skillsLine + 1 + i} indent={4}><Token kind="ty" scope="project">{type}</Token>::<Token kind="constant">{member}</Token>,</Line>
   ))}
   <Line n={presentLine - 2}>{"};"}</Line>
   <Line n={presentLine - 1} />
 
   <Line n={presentLine} id="L-history">
-    <Token kind="kw">constexpr</Token> <Token kind="kw">auto</Token> <Token kind="nm">Present</Token> = <Token kind="nm">std::nullopt</Token>{";"}
+    <Token kind="kw">constexpr</Token> <Token kind="kw">auto</Token> <Token kind="constant">Present</Token> = <Token kind="constant" scope="std">nullopt</Token>{";"}
   </Line>
   <Line n={presentLine + 1} />
   <Line n={historyLine}><Token kind="kw">struct</Token> <Token kind="ty">Experience</Token>{" {"}</Line>
-  <Line n={historyLine + 1} indent={2}><Token kind="ty">std::string_view</Token> <Token kind="nm">company</Token>;</Line>
-  <Line n={historyLine + 2} indent={2}><Token kind="ty">chrono::year_month</Token> <Token kind="nm">start_date</Token>;</Line>
-  <Line n={historyLine + 3} indent={2}><Token kind="ty">std::optional</Token>&lt;<Token kind="ty">chrono::days</Token>&gt; <Token kind="nm">duration</Token>;</Line>
+  <Line n={historyLine + 1} indent={2}><Token kind="ty" scope="std">string_view</Token> <Token kind="nm">company</Token>;</Line>
+  <Line n={historyLine + 2} indent={2}><Token kind="ty" scope="chrono">year_month</Token> <Token kind="nm">start_date</Token>;</Line>
+  <Line n={historyLine + 3} indent={2}><Token kind="ty" scope="std">optional</Token>&lt;<Token kind="ty" scope="chrono">days</Token>&gt; <Token kind="nm">duration</Token>;</Line>
   <Line n={historyLine + 4}>{"};"}</Line>
   <Line n={historyLine + 5} />
   {experiences.map(({ name, rows, start }) => (
     <Fragment>
       <Line n={start}>
-        <Token kind="kw">constexpr</Token> <Token kind="ty">Experience</Token> <Token kind="nm">{name}</Token>[] = {"{"}
+        <Token kind="kw">constexpr</Token> <Token kind="ty">Experience</Token> <Token kind="constant">{name}</Token>[] = {"{"}
       </Line>
       {rows.map(({ company, year, month, unit, duration }, i) => (
         <Line n={start + 1 + i} indent={4}>
           {"{"}<Token kind="st">"{company}"</Token>{", "}
-          <Token kind="ty">chrono::year</Token>{`{${year}} / `}<Token kind="ty">chrono::</Token><Token kind="nm">{month}</Token>{", "}
+          <Token kind="ty" scope="chrono">year</Token>{"{"}<Token kind="num">{year}</Token>{"} / "}<Token kind="constant" scope="chrono">{month}</Token>{", "}
           {duration === "present" ? (
-            <Token kind="nm">Present</Token>
+            <Token kind="constant">Present</Token>
           ) : (
-            <Fragment><Token kind="ty">chrono::{unit}</Token>{`{${duration}}`}</Fragment>
+            <Fragment><Token kind="ty" scope="chrono">{unit}</Token>{"{"}<Token kind="num">{duration}</Token>{"}"}</Fragment>
           )}{"},"}
         </Line>
       ))}
@@ -96,7 +96,7 @@ const experiences = [
   ))}
 
   <Line n={projectsLine} id="L-projects">
-    <Token kind="kw">const</Token> <Token kind="ty">std::vector</Token>&lt;<Token kind="ty">project::PersonalProject</Token>{"> "}
+    <Token kind="kw">const</Token> <Token kind="ty" scope="std">vector</Token>&lt;<Token kind="ty" scope="project">PersonalProject</Token>{"> "}
     <Token kind="nm">PersonalProjects</Token>{" = {"}
   </Line>
   {projects.map(({ id }, i) => (
@@ -107,8 +107,8 @@ const experiences = [
 
   <Line n={mainLine}><Token kind="kw">int</Token> <Token kind="fn">main</Token>(){" {"}</Line>
   <Line n={mainLine + 1} indent={2}>
-    <Token kind="ty">std::cout</Token> &lt;&lt; <Token kind="st">"Hello World!"</Token> &lt;&lt; <Token kind="ty">std::endl</Token>{";"}
+    <Token kind="nm" scope="std">cout</Token> &lt;&lt; <Token kind="st">"Hello World!"</Token> &lt;&lt; <Token kind="fn" scope="std">endl</Token>{";"}
   </Line>
-  <Line n={mainLine + 2} indent={2}><Token kind="kw">return</Token> 0;</Line>
+  <Line n={mainLine + 2} indent={2}><Token kind="control">return</Token> <Token kind="num">0</Token>;</Line>
   <Line n={mainLine + 3}>{"}"}</Line>
 </Layout>
