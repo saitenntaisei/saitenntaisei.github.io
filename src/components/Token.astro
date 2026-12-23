@@ -1,22 +1,23 @@
 ---
 interface Props {
-  kind: "kw" | "ty" | "fn" | "st" | "cm" | "nm" | "pp";
+  kind: "kw" | "ty" | "fn" | "st" | "cm" | "nm" | "pp" | "control" | "constant" | "num";
+  scope?: string;
 }
 
-const { kind } = Astro.props;
+const { kind, scope } = Astro.props;
 ---
 
-<span class={kind}><slot /></span>
+{scope && <Fragment><span class="ty">{scope}</span>::</Fragment>}<span class={kind}><slot /></span>
 
 <style>
-  .kw, .pp { color: #ff7b72; }
-  .ty { color: #79c0ff; }
-  .fn { color: #d2a8ff; }
-  .st { color: #a5d6ff; }
-  .nm { color: #ffa657; }
-
-  .cm {
-    color: var(--muted);
-    font-style: italic;
-  }
+  /* VS Code Dark Modern inherits its syntax colors from Dark+. */
+  .kw { color: #569cd6; }
+  .pp, .control { color: #c586c0; }
+  .ty { color: #4ec9b0; }
+  .fn { color: #dcdcaa; }
+  .st { color: #ce9178; }
+  .nm { color: #9cdcfe; }
+  .constant { color: #4fc1ff; }
+  .num { color: #b5cea8; }
+  .cm { color: #6a9955; }
 </style>

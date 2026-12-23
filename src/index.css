@@ -3,7 +3,7 @@
   --border: #2b2b2b;
   --muted: #8b949e;
   background: var(--background);
-  color: #c9d1d9;
+  color: #ccc;
   line-height: 1.5;
   scroll-padding-top: 1.75rem;
   -webkit-text-size-adjust: 100%;
